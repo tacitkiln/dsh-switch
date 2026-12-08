@@ -70,12 +70,25 @@ test("PowerShell process query includes unreadable paths and mismatched installs
   const run=rows=>(exe,args,opts)=>{
     assert.ok(exe.endsWith("\\WindowsPowerShell\\v1.0\\powershell.exe"));assert.equal(opts.windowsHide,true);
     const script=Buffer.from(args.at(-1),"base64").toString("utf16le");
+    assert.equal(opts.env.DSHS_QUERY_NAME,path.basename(lay.exe));
+    assert.match(script,/\$_\.Name -eq \$env:DSHS_QUERY_NAME/);
     assert.doesNotMatch(script,/Where-Object\s*\{\s*\$_\.ExecutablePath/);
     return {status:0,stdout:JSON.stringify(rows)};
   };
-  const valid={ProcessId:14,ExecutablePath:lay.exe,CommandLine:"desktop",CreationDate:1};
+  const valid={ProcessId:14,ExecutablePath:lay.exe};
   assert.equal(isDshRunning(lay.exe,run([valid,{...valid,ExecutablePath:""}])),null);
   assert.deepEqual(isDshRunning(lay.exe,run([valid,{...valid,ExecutablePath:lay.exe+".other"}])),[14]);
+  assert.deepEqual(isDshRunning(lay.exe,run([])),[]);
+  for (const ExecutablePath of [null,"   ","relative.exe"]) {
+    assert.equal(isDshRunning(lay.exe,run([{...valid,ExecutablePath}])),null);
+  }
+  for (const ProcessId of [null,"14",0,-1,1.5,2**32]) {
+    assert.equal(isDshRunning(lay.exe,run([{ProcessId,ExecutablePath:lay.exe+".other"}])),null);
+  }
+  for (const result of [{status:1,stdout:"[]"}, {status:null,error:{code:"ETIMEDOUT"},stdout:"[]"},
+    {status:0,stdout:"["}, {status:0,stdout:"{}"}]) {
+    assert.equal(isDshRunning(lay.exe,()=>result),null);
+  }
 });
 test("UTF-8 ring, failure snapshots and profile backups have bounded sizes and counts",()=>{
   const {lay}=fixture(),logs=path.join(lay.state,"logs"),file=path.join(logs,"switch.log");
