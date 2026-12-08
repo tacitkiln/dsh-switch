@@ -34,6 +34,40 @@ test("write interception checks lexical escapes, numeric open flags and link sou
   assert.equal(fs.existsSync(outside), false);
 });
 
+for (const lookup of ["realpathSync", "statSync"]) {
+  test("write guard validates the parent when a lock disappears during " + lookup, t => {
+    const dir = fs.mkdtempSync(path.join(root, "guard-race-"));
+    const lock = path.join(dir, "lock.reclaim"), owner = path.join(dir, "owner");
+    fs.writeFileSync(lock, "stale");
+    fs.writeFileSync(owner, "successor");
+    let removed = false, checkedParent = false;
+    for (const name of ["realpathSync", "statSync"]) {
+      const original = fs[name];
+      t.mock.method(fs, name, (file, ...args) => {
+        if (name === lookup && file === lock && !removed) {
+          removed = true;
+          fs.unlinkSync(lock);
+        }
+        if (name === "realpathSync" && file === dir) checkedParent = true;
+        return original(file, ...args);
+      });
+    }
+    if (lookup === "realpathSync") fs.linkSync(owner, lock);
+    else fs.writeFileSync(lock, "successor");
+    assert.ok(removed && checkedParent);
+    assert.equal(fs.readFileSync(lock, "utf8"), "successor");
+  });
+}
+
+test("write guard refuses an unresolved junction even when its parent is allowed", () => {
+  const dir = fs.mkdtempSync(path.join(root, "guard-junction-"));
+  const target = path.join(dir, "target"), junction = path.join(dir, "junction");
+  fs.mkdirSync(target);
+  fs.symlinkSync(target, junction, "junction");
+  fs.rmdirSync(target);
+  assert.throws(() => fs.mkdirSync(path.join(junction, "child")), { code: "TEST_BOUNDARY" });
+});
+
 test("synthetic archives use aligned offsets, independent bytes and separate unpacked data", () => {
   const a = syntheticHost();
   const b = syntheticHost();

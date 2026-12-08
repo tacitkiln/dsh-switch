@@ -25,15 +25,29 @@ function check(value, operation, inPlace = false) {
   const target = path.resolve(value);
   if (!allowed(target)) deny(operation);
   let ancestor = target;
+  let retriedAncestor;
   for (;;) {
-    const stat = fs.lstatSync(ancestor, { throwIfNoEntry: false });
-    if (stat) {
-      if (!allowed(fs.realpathSync(ancestor))) deny(operation);
-      if (ancestor === target && inPlace && fs.statSync(target).nlink > 1 &&
-          !fs.statSync(target).isDirectory()) deny(operation);
-      break;
+    if (fs.lstatSync(ancestor, { throwIfNoEntry: false })) {
+      try {
+        if (!allowed(fs.realpathSync(ancestor))) deny(operation);
+        if (ancestor === target && inPlace) {
+          const stat = fs.statSync(target);
+          if (stat.nlink > 1 && !stat.isDirectory()) deny(operation);
+        }
+        return;
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        // A replacement or dangling link still needs validation at this name.
+        if (fs.lstatSync(ancestor, { throwIfNoEntry: false })) {
+          if (retriedAncestor === ancestor) deny(operation);
+          retriedAncestor = ancestor;
+          continue;
+        }
+      }
     }
-    ancestor = path.dirname(ancestor);
+    const parent = path.dirname(ancestor);
+    if (ancestor === root || parent === ancestor) deny(operation);
+    ancestor = parent;
   }
 }
 
