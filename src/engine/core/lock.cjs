@@ -33,9 +33,11 @@ function acquire(state, action, alive = pidAlive) {
     try {
       const current = deadOwner(file);
       if (current.ino !== observed.ino || current.ownerId !== observed.ownerId) fail("LOCK_BUSY");
-      fs.unlinkSync(file);
+      try { fs.unlinkSync(file); }
+      catch (e) { if (e.code === "ENOENT") fail("LOCK_BUSY"); throw e; }
     } finally {
-      fs.unlinkSync(guard);
+      try { fs.unlinkSync(guard); }
+      catch (e) { if (e.code !== "ENOENT") throw e; }
     }
   }
   try {
@@ -47,7 +49,7 @@ function acquire(state, action, alive = pidAlive) {
     return { ...owner,release() {
       if (readJsonStrict(lock).data?.ownerId === owner.ownerId) fs.unlinkSync(lock);
     }};
-  } finally { fs.unlinkSync(tmp); }
+  } finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") throw e; } }
 }
 function assertAuthority(state, token, pid, alive = pidAlive) {
   const record = readJsonStrict(path.join(state,"lock")).data;
