@@ -65,25 +65,41 @@ test("volume identity uses stat.dev and a UNC state path chooses a hashed local 
   const unc=localStateRoot({LOCALAPPDATA:"\\\\fixture-server\\share",ProgramData:cfg.root,USERNAME:"fixture"});
   assert.equal(unc.code,"STATE_ROOT_UNC_FALLBACK");assert.match(unc.root,/[a-f0-9]{12}$/);
 });
+test("real process query quickly returns an empty array for an absent executable",()=>{
+  const absent=path.join(process.cwd(),`DSH missing.${process.pid}.exe`);
+  const start=performance.now();
+  assert.deepEqual(isDshRunning(absent),[]);
+  const elapsed=performance.now()-start;
+  assert.ok(elapsed<10000,`Absent process query took ${elapsed.toFixed(0)} ms`);
+});
+test("real process query finds the current Node process by executable path",()=>{
+  const pids=isDshRunning(process.execPath);
+  assert.ok(Array.isArray(pids));
+  assert.ok(pids.includes(process.pid));
+});
 test("PowerShell process query includes unreadable paths and mismatched installs cannot hide them",()=>{
   const {lay}=fixture();
   const run=rows=>(exe,args,opts)=>{
-    assert.ok(exe.endsWith("\\WindowsPowerShell\\v1.0\\powershell.exe"));assert.equal(opts.windowsHide,true);
+    assert.equal(exe,path.join(process.env.SystemRoot,"System32","WindowsPowerShell","v1.0","powershell.exe"));
+    assert.equal(opts.windowsHide,true);
     const script=Buffer.from(args.at(-1),"base64").toString("utf16le");
     assert.equal(opts.env.DSHS_QUERY_NAME,path.basename(lay.exe));
-    assert.match(script,/\$_\.Name -eq \$env:DSHS_QUERY_NAME/);
+    assert.match(script,/\[System\.IO\.Path\]::GetFileNameWithoutExtension\(\$env:DSHS_QUERY_NAME\)/);
+    assert.match(script,/\[System\.Diagnostics\.Process\]::GetProcessesByName\(/);
+    assert.doesNotMatch(script,/Get-CimInstance|Get-WmiObject/i);
     assert.doesNotMatch(script,/Where-Object\s*\{\s*\$_\.ExecutablePath/);
     return {status:0,stdout:JSON.stringify(rows)};
   };
   const valid={ProcessId:14,ExecutablePath:lay.exe};
+  const other={ProcessId:15,ExecutablePath:path.join(path.dirname(lay.exe),"other",path.basename(lay.exe))};
   assert.equal(isDshRunning(lay.exe,run([valid,{...valid,ExecutablePath:""}])),null);
-  assert.deepEqual(isDshRunning(lay.exe,run([valid,{...valid,ExecutablePath:lay.exe+".other"}])),[14]);
+  assert.deepEqual(isDshRunning(lay.exe,run([other,{...valid,ExecutablePath:lay.exe.toUpperCase()}])),[14]);
   assert.deepEqual(isDshRunning(lay.exe,run([])),[]);
   for (const ExecutablePath of [null,"   ","relative.exe"]) {
     assert.equal(isDshRunning(lay.exe,run([{...valid,ExecutablePath}])),null);
   }
   for (const ProcessId of [null,"14",0,-1,1.5,2**32]) {
-    assert.equal(isDshRunning(lay.exe,run([{ProcessId,ExecutablePath:lay.exe+".other"}])),null);
+    assert.equal(isDshRunning(lay.exe,run([{...other,ProcessId}])),null);
   }
   for (const result of [{status:1,stdout:"[]"}, {status:null,error:{code:"ETIMEDOUT"},stdout:"[]"},
     {status:0,stdout:"["}, {status:0,stdout:"{}"}]) {

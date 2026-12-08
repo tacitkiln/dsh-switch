@@ -11,8 +11,23 @@ function powershell(script, env, run = spawnSync) {
 }
 function isDshRunning(exe, run) {
   try {
-    const rows = powershell("ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Property ProcessId,Name,ExecutablePath | Where-Object { $_.Name -eq $env:DSHS_QUERY_NAME } | Select-Object ProcessId,ExecutablePath)",
-      { DSHS_QUERY_NAME: path.basename(exe) }, run);
+    const rows = powershell(`
+      $name = [System.IO.Path]::GetFileNameWithoutExtension($env:DSHS_QUERY_NAME)
+      ConvertTo-Json -Compress -InputObject @(
+        foreach ($p in [System.Diagnostics.Process]::GetProcessesByName($name)) {
+          try {
+            try {
+              $exePath = [string]$p.MainModule.FileName
+            } catch {
+              # Preserve the row so an unreadable process makes the inquiry inconclusive.
+              $exePath = ''
+            }
+            [pscustomobject]@{ ProcessId = $p.Id; ExecutablePath = $exePath }
+          } finally {
+            $p.Dispose()
+          }
+        }
+      )`, { DSHS_QUERY_NAME: path.basename(exe) }, run);
     if (!Array.isArray(rows) || rows.some(r => typeof r?.ExecutablePath !== "string" || !path.isAbsolute(r.ExecutablePath) ||
       !Number.isInteger(r.ProcessId) || r.ProcessId <= 0 || r.ProcessId > 0xffffffff)) return null;
     return rows.filter(r => path.resolve(r.ExecutablePath).toLowerCase() === path.resolve(exe).toLowerCase()).map(r=>r.ProcessId);
