@@ -1,0 +1,15 @@
+DSH Switch | Rétablir le mode officiel hors ligne
+
+1. Enregistrez votre travail. Quittez normalement DSH, Switch et les outils de mise à jour. Dans le Gestionnaire des tâches, vérifiez que tous les processus DeepSeek Harness sont arrêtés. En cas de doute, arrêtez ici.
+
+2. Relevez dans config.json de Switch l’installation DSH, DSH_HOME et le profil sélectionné. Le dossier habituel est %LOCALAPPDATA%\DSH Switch. En cas de redirection, utilisez les emplacements locaux d’état et de stockage associés à cette installation. Faites des copies indépendantes de resources, du profil choisi et des données de récupération. Gardez quarantine, tool, backups et journal.json. Ne remplacez jamais la seule copie.
+
+3. Identifiez l’archive d’origine dans resources à partir d’une copie officielle fiable de la même version ou d’une empreinte déjà vérifiée dans state\provenance.json. Dans PowerShell, Get-FileHash -Algorithm SHA256 -LiteralPath "chemin-du-fichier" affiche l’empreinte. Vérifiez que l’installation et app.asar.unpacked correspondent à cette version. Un nom de fichier ou une empreinte inconnue ne suffit pas. Si le choix est incertain, si plusieurs candidats existent, si des données sont endommagées ou si une autre opération est en cours, conservez tout. Utilisez le programme d’installation officiel correspondant ou demandez de l’aide.
+
+4. DSH étant arrêté, déplacez resources\app, s’il existe, dans un nouveau dossier de récupération vide sur le même disque, hors de l’installation. Gardez-le. Renommez l’archive vérifiée app.asar.dshswitch-off en app.asar uniquement si la destination est libre. Laissez un app.asar vérifié à sa place. Si les deux existent, gardez-les et suspendez le démarrage jusqu’à leur identification. N’écrasez aucune archive, ne modifiez pas son contenu et ne déplacez pas app.asar.unpacked.
+
+5. Si app-update.yml.dshswitch-off est le seul fichier de mise à jour, renommez-le en app-update.yml. Si les deux existent ou si un fichier autrefois présent manque, arrêtez et réparez avec la version officielle correspondante. Si ce fichier n’a jamais existé, ne le créez pas.
+
+6. Sauvegardez DSH_HOME\profiles\<profil choisi>\package.json. Dans dsh.profile.bundles et dsh.profile.plugins (si présent), retirez uniquement les entrées du paquet géré de la famille dsh-purge identifié, doublons compris. Conservez l’ordre des autres entrées, les dépendances et les réglages. Enregistrez un JSON valide et relisez-le. Si le fichier n’a jamais existé, laissez-le absent. En cas de fichier illisible, invalide ou ambigu, arrêtez et utilisez une sauvegarde fiable ou demandez de l’aide.
+
+7. Ouvrez Switch en premier si possible. Lancez la récupération d’urgence pour réconcilier les données d’état et consultez les huit contrôles dans Outils. Vérifiez app.asar, l’absence de resources\app et de app.asar.dshswitch-off, le canal de mise à jour rétabli et la désactivation de l’extension dans le profil choisi. Ouvrez ensuite DSH officiel. En cas de doute, laissez DSH fermé et gardez les fichiers de récupération. Vérifiez les autres profils séparément.

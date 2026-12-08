@@ -1,0 +1,33 @@
+{
+  "name": "dsh-switch",
+  "version": "1.0.0",
+  "private": true,
+  "author": "TacitKiln",
+  "license": "MIT",
+  "homepage": "https://github.com/tacitkiln/dsh-switch#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tacitkiln/dsh-switch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tacitkiln/dsh-switch/issues"
+  },
+  "main": "src/main/main.cjs",
+  "description": "Windows desktop installation inspection and recovery",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "node scripts/package-win.cjs",
+    "build:icons": "node scripts/build-icons.cjs",
+    "check": "node scripts/check-compliance.cjs",
+    "test": "npm run test:unit",
+    "test:unit": "node scripts/run-tests.cjs unit",
+    "test:shell": "node scripts/run-tests.cjs shell",
+    "test:artifact": "node scripts/run-tests.cjs artifact"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "sharp": "0.35.6"
+  }
+}

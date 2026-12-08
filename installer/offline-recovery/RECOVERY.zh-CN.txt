@@ -1,0 +1,15 @@
+DSH Switch｜离线恢复至官方模式
+
+1. 保存工作，正常退出 DSH、Switch 和更新程序。在任务管理器中确认所有 DeepSeek Harness 进程均已退出。若无法确认，请先停止操作。
+
+2. 从 Switch 的 config.json 确认选定的 DSH 安装目录、DSH_HOME 和配置名称。Switch 默认状态目录为 %LOCALAPPDATA%\DSH Switch。若使用了重定向存储，请查阅该安装记录的本地状态目录和保管库位置。为 resources、选定的配置和 Switch 恢复记录分别制作独立副本，保留 quarantine、tool、backups 及 journal.json。切勿覆盖唯一副本。
+
+3. 在安装目录的 resources 中，使用同一版本的可信官方副本，或 state\provenance.json 中此前已核验的摘要，识别原始归档。可在 PowerShell 中运行 Get-FileHash -Algorithm SHA256 -LiteralPath "文件路径" 查看摘要。确认安装及 app.asar.unpacked 属于同一版本。仅凭文件名或来源不明的本地摘要无法证明来源。如果没有可信匹配、有多个候选、数据损坏或外部交接仍在进行，请保留所有文件，使用对应版本的官方安装程序修复或联系支持。
+
+4. 在 DSH 已退出的状态下，若存在 resources\app，将其移到同一驱动器、安装目录外新建的空恢复目录中并保留。若已验证的归档名为 app.asar.dshswitch-off，且目标不存在，将其改回 app.asar。若有效的 app.asar 已就位，保持原样。若两者都存在，请保留两份，在确认其身份前不要启动。切勿覆盖归档、改写其内容或移动 app.asar.unpacked。
+
+5. 若唯一的更新配置是 app-update.yml.dshswitch-off，将其改名为 app-update.yml。若两个文件都存在，或原本存在的文件已丢失，请停止并用对应官方版本修复。若从未有过更新文件，请保持缺省。
+
+6. 在编辑 DSH_HOME\profiles\<选定配置>\package.json 前先备份。在 dsh.profile.bundles 和存在的 dsh.profile.plugins 数组中，仅移除已识别的受管理 dsh-purge 系列包的所有条目，包括重复项。保留其余条目的顺序、依赖及其他设置。保存有效的 JSON 并重新打开核对。若文件从未存在，请勿创建。若无法读取、格式异常或包身份不明确，请停止，使用可信备份或联系支持。
+
+7. 如果能打开 Switch，请先使用紧急恢复，使记录的目标模式与磁盘状态一致，再查看工具中的八项核验。确认 app.asar 已验证，resources\app 及 app.asar.dshswitch-off 均不存在，更新通道已恢复，选定配置中的受管理扩展已停用。确认后再打开官方 DSH。有任何不确定项时，请保持 DSH 关闭并保留全部恢复文件。其他配置需要分别检查。

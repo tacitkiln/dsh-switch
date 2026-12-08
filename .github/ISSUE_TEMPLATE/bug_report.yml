@@ -1,0 +1,34 @@
+name: Bug report
+description: Report an incorrect result or unexpected behavior in DSH Switch.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For suspected vulnerabilities, use [private vulnerability reporting](https://github.com/tacitkiln/dsh-switch/security/advisories/new).
+        Never paste private paths or credentials. If you attach diagnostics, use a sanitized ZIP from Tools and review its contents first.
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and distribution
+      description: Include your Switch version, Windows version and whether you used the installer or portable ZIP.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the starting mode and the action you selected.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include any error code or failed verification item.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostic ZIP (optional)
+      description: In Tools, export the diagnostic ZIP and review it before attaching. Omit raw logs and any private material.

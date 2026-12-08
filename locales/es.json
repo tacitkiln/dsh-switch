@@ -1,0 +1,501 @@
+{
+  "installer": {
+    "clean": "El modo oficial está verificado. Se comprobará de nuevo antes de eliminar DSH Switch.",
+    "restore": "DSH necesita restaurarse. El desinstalador restaurará y verificará el modo oficial antes de eliminar DSH Switch.",
+    "unrecoverable": "No se pudo verificar el modo oficial. Puede conservar los archivos para la recuperación manual.",
+    "cache": "Eliminar las imágenes en caché y los registros de Switch",
+    "escape": "Eliminar solo DSH Switch y conservar los archivos de recuperación y las instrucciones sin conexión",
+    "busy": "Cierre DSH y espere a que terminen las operaciones de Switch. Vuelva a intentarlo. Los archivos de recuperación se han conservado.",
+    "timeout": "La restauración se detuvo al superar los 60 segundos. Se han conservado los archivos. Ejecute la recuperación de emergencia antes de desinstalar.",
+    "failed": "La instalación cambió o no se pudo verificar. Revísela en DSH Switch y vuelva a intentarlo.",
+    "setupFailed": "No se pudo completar la instalación. Cierre DSH Switch, compruebe la carpeta de instalación y vuelva a intentarlo.",
+    "review": "Revise la instalación de DSH antes de eliminar DSH Switch."
+  },
+  "ui": {
+    "endonym": "Español",
+    "home": "Inicio",
+    "settings": "Ajustes",
+    "tools": "Herramientas",
+    "back": "Volver",
+    "mode": "Modo actual",
+    "officialMode": "Modo oficial",
+    "patchedMode": "Modo modificado",
+    "attention": "Requiere atención",
+    "checking": "Comprobando la instalación…",
+    "process": "Proceso DSH",
+    "running": "En ejecución",
+    "stopped": "Cerrado",
+    "origin": "Origen del archivo",
+    "installer_verified": "Versión oficial verificada",
+    "local_baseline_verified": "Referencia local verificada",
+    "user_confirmed_local": "Copia local confirmada por ti",
+    "pending": "Copia local pendiente de confirmación",
+    "unverified_blocked": "Origen sin verificar",
+    "match": "Sistema / extensión",
+    "official": "DSH oficial",
+    "officialHint": "Usar la instalación original",
+    "patched": "DSH modificado",
+    "patchedHint": "Usar la imagen con la extensión local",
+    "rescue": "Recuperación de emergencia",
+    "rescueHint": "Restaurar el modo oficial sin iniciar",
+    "pass": "Correcto",
+    "fail": "Falló",
+    "unknown": "Desconocido",
+    "na": "No corresponde",
+    "details": "Detalles técnicos",
+    "refresh": "Actualizar estado",
+    "ready": "Estado comprobado",
+    "wait": "Guarda el trabajo y cierra DSH. El estado se actualizará automáticamente.",
+    "review": "Revisa la instalación antes de iniciar.",
+    "stageInspect": "Verificando archivos",
+    "stagePrepare": "Preparando la imagen local",
+    "stagePublish": "Verificando y guardando la imagen",
+    "stageRestore": "Restaurando el modo oficial",
+    "stageBoot": "Esperando la verificación del inicio",
+    "elapsed": "{seconds} s",
+    "checklist": "Verificación de la instalación",
+    "evidence": "Se comprueban archivos, perfil y procesos visibles. No se inspeccionan las extensiones en memoria.",
+    "layout": "Estructura activa de archivos",
+    "provenance": "Procedencia del archivo",
+    "hostIdentity": "Identidad del sistema",
+    "extensionInputs": "Componentes de la extensión",
+    "guardAndTree": "Integridad de la imagen",
+    "profile": "Activación en el perfil",
+    "updateChannel": "Canal de actualización",
+    "processVisibility": "Visibilidad de procesos",
+    "layoutDesc": "Detecta conflictos entre el archivo oficial y la carpeta modificada.",
+    "provenanceDesc": "Verifica el origen del archivo oficial de DSH.",
+    "hostIdentityDesc": "Compara la imagen modificada con los archivos actuales de DSH.",
+    "extensionInputsDesc": "Compara la extensión instalada y sus dependencias con las de la imagen.",
+    "guardAndTreeDesc": "Verifica el manifiesto, la protección de inicio y la integridad de los archivos.",
+    "profileDesc": "Comprueba si la extensión está activa en el perfil según el modo.",
+    "updateChannelDesc": "Las actualizaciones automáticas solo están activas en modo oficial.",
+    "processVisibilityDesc": "Comprueba si Switch detecta los procesos de DSH en ejecución.",
+    "storage": "Almacenamiento y diagnóstico",
+    "images": "Imágenes en caché",
+    "quarantine": "Originales protegidos",
+    "prune": "Limpiar caché",
+    "export": "Exportar diagnóstico ZIP",
+    "exportHint": "El ZIP contiene un resumen depurado, sin tus archivos ni conversaciones.",
+    "compatibility": "Compatibilidad de la extensión",
+    "principle": "La capa 1 admite la familia dsh-purge. Switch prepara una imagen separada con la extensión instalada y conserva el archivo original. Al elegir el inicio modificado se puede ejecutar código de la extensión con tus permisos.",
+    "contract": "Interfaces necesarias",
+    "drift": "Cambios sin coincidencia",
+    "noManifest": "Aún no hay informe de imagen.",
+    "noDrift": "Coincidieron todos los objetivos necesarios.",
+    "trend": "{current} sin coincidencia · cambio desde la última preparación: {delta}",
+    "firstBuild": "{current} sin coincidencia · no hay una preparación anterior",
+    "cachedReport": "Última imagen en caché",
+    "change": "Cambio",
+    "targets": "Archivos de destino",
+    "missing": "Faltantes",
+    "hint": "Texto esperado",
+    "reference": "Referencia del proyecto",
+    "language": "Idioma",
+    "install": "Instalación de DSH",
+    "browse": "Buscar DSH…",
+    "extension": "Extensión detectada",
+    "none": "No se detectó",
+    "behavior": "Comportamiento al iniciar",
+    "autoClose": "Cerrar Switch tras un inicio verificado de DSH",
+    "about": "Acerca de",
+    "version": "Versión",
+    "author": "Autor",
+    "repository": "Repositorio de GitHub",
+    "updates": "Actualizaciones de DSH Switch",
+    "checkUpdates": "Buscar actualizaciones",
+    "unconfigured": "Esta compilación local no tiene configurada una fuente pública de versiones.",
+    "noRelease": "Aún no hay versiones públicas.",
+    "current": "Tienes la versión actual.",
+    "available": "Está disponible la versión {version}.",
+    "releases": "Ver versiones en el navegador",
+    "cancel": "Cancelar",
+    "confirm": "Continuar",
+    "confirmRescue": "¿Restaurar el modo oficial? Switch conservará la imagen actual y desactivará la extensión gestionada en el perfil elegido.",
+    "confirmPrune": "¿Eliminar las imágenes obsoletas aptas y los archivos de preparación abandonados? Se conservarán los originales protegidos.",
+    "launched": "DSH se ha iniciado",
+    "recovered": "Modo oficial restaurado",
+    "pruned": "Se eliminaron {count} elementos de caché.",
+    "exported": "ZIP de diagnóstico guardado.",
+    "rolledBack": "Se restauró el modo oficial tras el intento de inicio."
+  },
+  "errors": {
+    "ALREADY_RUNNING_UNVERIFIED": {
+      "title": "Hay otra ventana de DSH abierta",
+      "body": "Switch no pudo confirmar este inicio y dejó abierta la sesión.",
+      "action": "Guarda el trabajo, sal de DSH normalmente y vuelve a iniciarlo."
+    },
+    "ARCHIVE_AMBIGUOUS": {
+      "title": "Hay varios posibles originales",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "ARCHIVE_MISSING": {
+      "title": "Falta el archivo original",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "ASAR_INJECTION_MARKER": {
+      "title": "El archivo presenta cambios",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "ASAR_INVALID": {
+      "title": "No se pudo verificar el archivo",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "ASAR_LINK_UNRESOLVED": {
+      "title": "No se pudo verificar un enlace de archivo",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "ASAR_NOT_RESTORED": {
+      "title": "El archivo original sigue en reserva",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "BOOT_EXITED": {
+      "title": "DSH se cerró durante el inicio",
+      "body": "El inicio anterior no terminó como se pidió. Comprueba el modo actual antes de abrir DSH.",
+      "action": "Revisa las comprobaciones en Herramientas. Abre DSH oficial cuando la instalación esté lista."
+    },
+    "BOOT_ID_INVALID": {
+      "title": "La referencia de inicio no es válida",
+      "body": "Los registros no señalan un punto seguro de recuperación. Las copias guardadas pueden ser necesarias.",
+      "action": "Conserva los archivos de recuperación y sigue la guía sin conexión antes de iniciar."
+    },
+    "BOOT_IN_PROGRESS": {
+      "title": "Se está verificando otro inicio",
+      "body": "Otra operación puede estar usando la instalación. Switch requiere acceso exclusivo antes de cambiar archivos.",
+      "action": "Espera a que termine la otra operación y actualiza el estado."
+    },
+    "BOOT_INTENT_INVALID": {
+      "title": "No se pudo verificar el registro de inicio",
+      "body": "Los registros no señalan un punto seguro de recuperación. Las copias guardadas pueden ser necesarias.",
+      "action": "Conserva los archivos de recuperación y sigue la guía sin conexión antes de iniciar."
+    },
+    "BOOT_INTERRUPTED": {
+      "title": "Se interrumpió el último inicio",
+      "body": "El inicio anterior no terminó como se pidió. Comprueba el modo actual antes de abrir DSH.",
+      "action": "Revisa las comprobaciones en Herramientas. Abre DSH oficial cuando la instalación esté lista."
+    },
+    "BOOT_SPAWN_FAILED": {
+      "title": "No se pudo iniciar DSH",
+      "body": "El inicio anterior no terminó como se pidió. Comprueba el modo actual antes de abrir DSH.",
+      "action": "Revisa las comprobaciones en Herramientas. Abre DSH oficial cuando la instalación esté lista."
+    },
+    "BUILD_FAILED": {
+      "title": "Se detuvo la preparación de la imagen",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "BUILD_INPUT_CHANGED": {
+      "title": "Los archivos cambiaron durante la preparación",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "CONFIG_UNREADABLE": {
+      "title": "No se pudieron leer los ajustes guardados",
+      "body": "Switch necesita ajustes legibles y una instalación válida de DSH antes de actuar.",
+      "action": "Selecciona el ejecutable de DSH en Ajustes. Si falta, usa el instalador oficial de DSH."
+    },
+    "DISK_SPACE_LOW": {
+      "title": "Falta espacio en disco",
+      "body": "El almacenamiento elegido no permite completar la operación con seguridad. Switch se detiene antes de un movimiento inseguro.",
+      "action": "Comprueba el espacio, los permisos y las rutas locales. Conserva las copias de recuperación."
+    },
+    "DSH_NOT_STOPPED": {
+      "title": "Esperando a que se cierre DSH",
+      "body": "DSH sigue abierto o Windows no pudo confirmar su cierre. El movimiento de archivos debe esperar.",
+      "action": "Guarda el trabajo y sal de DSH normalmente. Reinténtalo cuando se confirme el cierre."
+    },
+    "ENGINE_FAILURE": {
+      "title": "No se pudo terminar la operación",
+      "body": "Switch no pudo confirmar que la operación terminara. La ventana queda abierta para revisar el estado.",
+      "action": "Actualiza el estado y revisa los detalles técnicos antes de reintentar."
+    },
+    "ENGINE_PROTOCOL_INVALID": {
+      "title": "No se recibió un resultado fiable",
+      "body": "Switch no pudo confirmar que la operación terminara. La ventana queda abierta para revisar el estado.",
+      "action": "Actualiza el estado y revisa los detalles técnicos antes de reintentar."
+    },
+    "ENTRY_MODULE_KIND_UNKNOWN": {
+      "title": "Este archivo de inicio no es compatible",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "EXPORT_PATH_INVALID": {
+      "title": "Elige otro destino para el ZIP",
+      "body": "El ZIP debe guardarse fuera de las carpetas de DSH y Switch.",
+      "action": "Elige un ZIP nuevo en Documentos."
+    },
+    "EXTENSION_INPUT_CHANGED": {
+      "title": "La extensión instalada ha cambiado",
+      "body": "La imagen guardada ya no coincide con los archivos actuales. Hace falta verificarla de nuevo.",
+      "action": "Revisa la instalación en Herramientas antes de preparar otra imagen."
+    },
+    "EXTENSION_NOT_FOUND": {
+      "title": "No se encontró una extensión compatible",
+      "body": "No se detectó una extensión local compatible en el perfil. Los archivos oficiales no la necesitan.",
+      "action": "Revisa la instalación elegida o usa DSH oficial."
+    },
+    "EXTRA_ASAR_OFF_PRESENT": {
+      "title": "Hay un archivo adicional",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "GATE_ASAR_CONFLICT": {
+      "title": "Coexisten dos estructuras de aplicación",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "HANDOFF_ACTIVE": {
+      "title": "Otra herramienta está trabajando en DSH",
+      "body": "Otra operación puede estar usando la instalación. Switch requiere acceso exclusivo antes de cambiar archivos.",
+      "action": "Espera a que termine la otra operación y actualiza el estado."
+    },
+    "HOST_CHANGED": {
+      "title": "La instalación de DSH ha cambiado",
+      "body": "La imagen guardada ya no coincide con los archivos actuales. Hace falta verificarla de nuevo.",
+      "action": "Revisa la instalación en Herramientas antes de preparar otra imagen."
+    },
+    "HOST_FUSE_BLOCKED": {
+      "title": "Este sistema no puede cargar una imagen modificada",
+      "body": "El modo modificado no se puede preparar con seguridad aquí. Siguen disponibles el modo oficial y la recuperación.",
+      "action": "Usa DSH oficial o la recuperación de emergencia. Conserva los archivos del perfil."
+    },
+    "IMAGE_DIRTY": {
+      "title": "La imagen no superó la verificación",
+      "body": "La imagen guardada ya no coincide con los archivos actuales. Hace falta verificarla de nuevo.",
+      "action": "Revisa la instalación en Herramientas antes de preparar otra imagen."
+    },
+    "INSTALL_MISSING": {
+      "title": "No se encontró la instalación de DSH",
+      "body": "Switch necesita ajustes legibles y una instalación válida de DSH antes de actuar.",
+      "action": "Selecciona el ejecutable de DSH en Ajustes. Si falta, usa el instalador oficial de DSH."
+    },
+    "INSTALL_SELECTION_REQUIRED": {
+      "title": "Elige la instalación de DSH",
+      "body": "Switch necesita ajustes legibles y una instalación válida de DSH antes de actuar.",
+      "action": "Selecciona el ejecutable de DSH en Ajustes. Si falta, usa el instalador oficial de DSH."
+    },
+    "INTENT_RETRY": {
+      "title": "El registro de la operación está ocupado",
+      "body": "Otra operación puede estar usando la instalación. Switch requiere acceso exclusivo antes de cambiar archivos.",
+      "action": "Espera a que termine la otra operación y actualiza el estado."
+    },
+    "INTENT_REVIEW": {
+      "title": "Hay que revisar una operación interrumpida",
+      "body": "Los registros no señalan un punto seguro de recuperación. Las copias guardadas pueden ser necesarias.",
+      "action": "Conserva los archivos de recuperación y sigue la guía sin conexión antes de iniciar."
+    },
+    "INVALID_ACTION": {
+      "title": "Esta solicitud no está disponible",
+      "body": "Esta solicitud no permite el cambio. Puedes seguir revisando la instalación.",
+      "action": "Vuelve a la ventana principal y elige una acción disponible."
+    },
+    "JOURNAL_INVALID": {
+      "title": "El registro de recuperación no coincide",
+      "body": "Los registros no señalan un punto seguro de recuperación. Las copias guardadas pueden ser necesarias.",
+      "action": "Conserva los archivos de recuperación y sigue la guía sin conexión antes de iniciar."
+    },
+    "KEEP_NOT_READY": {
+      "title": "El modo actual aún no está listo",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "LAUNCHED_VERIFIED": {
+      "title": "DSH modificado se ha iniciado",
+      "body": "DSH devolvió una confirmación coincidente y el proceso siguió abierto.",
+      "action": "Continúa en DSH."
+    },
+    "LOCK_BUSY": {
+      "title": "Hay otra operación en curso",
+      "body": "Otra operación puede estar usando la instalación. Switch requiere acceso exclusivo antes de cambiar archivos.",
+      "action": "Espera a que termine la otra operación y actualiza el estado."
+    },
+    "MANAGED_EXTENSION_CONFLICT": {
+      "title": "Coinciden varias extensiones",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "NEEDS_USER_REVIEW": {
+      "title": "Revisa la instalación recuperada",
+      "body": "El inicio anterior no terminó como se pidió. Comprueba el modo actual antes de abrir DSH.",
+      "action": "Revisa las comprobaciones en Herramientas. Abre DSH oficial cuando la instalación esté lista."
+    },
+    "OFFICIAL_LAUNCH_FAILED": {
+      "title": "DSH oficial no se abrió",
+      "body": "El inicio anterior no terminó como se pidió. Comprueba el modo actual antes de abrir DSH.",
+      "action": "Revisa las comprobaciones en Herramientas. Abre DSH oficial cuando la instalación esté lista."
+    },
+    "OFFICIAL_LAYOUT_INVALID": {
+      "title": "El modo oficial no está listo",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "OTHER_PROFILE_EXTENSION_ACTIVE": {
+      "title": "Otro perfil utiliza la extensión",
+      "body": "Otro perfil sigue usando la extensión. Switch solo ha gestionado el perfil elegido.",
+      "action": "Revisa por separado los perfiles indicados antes de usarlos."
+    },
+    "PATCH_HARD_FAILURE": {
+      "title": "No se pudo aplicar un cambio de la extensión",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "PATCH_HIT_RATE_LOW": {
+      "title": "Coincidieron muy pocos cambios",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "PATCH_REPORT_INVALID": {
+      "title": "El informe de la extensión es incoherente",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "PATCHED_LAYOUT_INVALID": {
+      "title": "El modo modificado no está listo",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "PLUGIN_LOAD_FAILED": {
+      "title": "No se pudo cargar la extensión",
+      "body": "La copia de preparación no superó las comprobaciones. Switch requiere una imagen verificada para activarla.",
+      "action": "Revisa la compatibilidad en Herramientas o vuelve al modo oficial."
+    },
+    "PROFILE_BACKUP_TOO_LARGE": {
+      "title": "El perfil supera el límite de copia de seguridad",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "PROFILE_CONCURRENT_MODIFICATION": {
+      "title": "El perfil cambió durante la operación",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "PROFILE_NOT_OFF": {
+      "title": "No se confirmó la desactivación",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "PROFILE_NOT_ON": {
+      "title": "No se confirmó la activación",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "PROFILE_UNKNOWN": {
+      "title": "No se pudo verificar el perfil",
+      "body": "Switch no puede confirmar un cambio seguro en el perfil elegido. Hay que verificarlo de nuevo antes de iniciar.",
+      "action": "Cierra otros editores del perfil, guarda una copia y revisa las comprobaciones en Herramientas."
+    },
+    "PROVENANCE_CONFIRMATION_REQUIRED": {
+      "title": "Confirma esta copia local",
+      "body": "Solo hay indicios locales. El origen del archivo no se ha verificado con una versión oficial.",
+      "action": "Confirma solo si reconoces esta copia y has comprobado su huella de forma independiente."
+    },
+    "PROVENANCE_UNREADABLE": {
+      "title": "No se pudo leer el registro de origen",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "PROVENANCE_UNVERIFIED": {
+      "title": "No se ha verificado el origen del archivo",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "PUBLISH_RECOVERY_AMBIGUOUS": {
+      "title": "Hay que revisar varias imágenes guardadas",
+      "body": "Los registros no señalan un punto seguro de recuperación. Las copias guardadas pueden ser necesarias.",
+      "action": "Conserva los archivos de recuperación y sigue la guía sin conexión antes de iniciar."
+    },
+    "READ_ONLY_ACTION": {
+      "title": "Esta inspección es de solo lectura",
+      "body": "Esta solicitud no permite el cambio. Puedes seguir revisando la instalación.",
+      "action": "Vuelve a la ventana principal y elige una acción disponible."
+    },
+    "ROLLBACK_PROCESS_BUSY": {
+      "title": "La recuperación espera a que se cierre DSH",
+      "body": "DSH sigue abierto o Windows no pudo confirmar su cierre. El movimiento de archivos debe esperar.",
+      "action": "Guarda el trabajo y sal de DSH normalmente. Reinténtalo cuando se confirme el cierre."
+    },
+    "STATE_ROOT_UNAVAILABLE": {
+      "title": "El almacenamiento local no está disponible",
+      "body": "El almacenamiento elegido no permite completar la operación con seguridad. Switch se detiene antes de un movimiento inseguro.",
+      "action": "Comprueba el espacio, los permisos y las rutas locales. Conserva las copias de recuperación."
+    },
+    "STATE_ROOT_UNC_FALLBACK": {
+      "title": "Se usa otra ubicación de almacenamiento local",
+      "body": "La ubicación habitual está en la red. Switch utiliza una carpeta local independiente.",
+      "action": "Conserva esta carpeta con los registros de recuperación."
+    },
+    "TAMPERED": {
+      "title": "Hay cambios inesperados en la imagen",
+      "body": "Los archivos de la imagen difieren del inventario guardado. Hay que revisar esta copia.",
+      "action": "Exporta el diagnóstico en Herramientas y usa la recuperación de emergencia para volver al modo oficial."
+    },
+    "TX_OWNER_LOST": {
+      "title": "La operación perdió el bloqueo",
+      "body": "Otra operación puede estar usando la instalación. Switch requiere acceso exclusivo antes de cambiar archivos.",
+      "action": "Espera a que termine la otra operación y actualiza el estado."
+    },
+    "UNPACKED_MISMATCH": {
+      "title": "Los archivos complementarios no coinciden",
+      "body": "Los archivos disponibles no permiten identificar un original fiable. Switch conserva las copias posibles.",
+      "action": "Conserva las copias. Verifica la instalación con el instalador oficial de DSH y vuelve a intentarlo."
+    },
+    "UNSAFE_PATH": {
+      "title": "La ubicación no se puede usar de forma segura",
+      "body": "El almacenamiento elegido no permite completar la operación con seguridad. Switch se detiene antes de un movimiento inseguro.",
+      "action": "Comprueba el espacio, los permisos y las rutas locales. Conserva las copias de recuperación."
+    },
+    "UNVERIFIED_RUNNING": {
+      "title": "DSH está abierto sin confirmación de inicio",
+      "body": "Switch no pudo confirmar este inicio y dejó abierta la sesión.",
+      "action": "Guarda el trabajo, sal de DSH normalmente y vuelve a iniciarlo."
+    },
+    "UPDATE_CHANNEL_CONFLICT": {
+      "title": "Los ajustes de actualización no coinciden",
+      "body": "Los archivos en disco aún no forman una instalación verificada. Switch requiere una estructura coherente para iniciar.",
+      "action": "Cierra DSH y usa la recuperación de emergencia. Si se pide una revisión, conserva las copias."
+    },
+    "USER_AREA_BLOCKED": {
+      "title": "Este perfil necesita protección",
+      "body": "El modo modificado no se puede preparar con seguridad aquí. Siguen disponibles el modo oficial y la recuperación.",
+      "action": "Usa DSH oficial o la recuperación de emergencia. Conserva los archivos del perfil."
+    },
+    "USER_AREA_NOTICE": {
+      "title": "Se detectaron ajustes personales",
+      "body": "Switch detectó ajustes personales. Este aviso no requiere que cambies esos archivos.",
+      "action": "Conserva tus ajustes y consulta los detalles técnicos si lo necesitas."
+    },
+    "USER_AREA_UNVERIFIED": {
+      "title": "No se pudo confirmar la protección del perfil",
+      "body": "El modo modificado no se puede preparar con seguridad aquí. Siguen disponibles el modo oficial y la recuperación.",
+      "action": "Usa DSH oficial o la recuperación de emergencia. Conserva los archivos del perfil."
+    },
+    "VAULT_RENAME_FAILED": {
+      "title": "No se pueden mover archivos con seguridad",
+      "body": "El almacenamiento elegido no permite completar la operación con seguridad. Switch se detiene antes de un movimiento inseguro.",
+      "action": "Comprueba el espacio, los permisos y las rutas locales. Conserva las copias de recuperación."
+    },
+    "VERIFICATION_INCOMPLETE": {
+      "title": "Algunas comprobaciones requieren atención",
+      "body": "Algunas comprobaciones fallaron o carecen de datos. No se ha confirmado que el modo esté listo.",
+      "action": "Revisa cada resultado en Herramientas antes de iniciar."
+    },
+    "WRITE_INCOMPLETE": {
+      "title": "No se pudo guardar un archivo completo",
+      "body": "Switch no pudo confirmar que la operación terminara. La ventana queda abierta para revisar el estado.",
+      "action": "Actualiza el estado y revisa los detalles técnicos antes de reintentar."
+    }
+  },
+  "shell": {
+    "updateFailed": {
+      "title": "No se pudieron buscar actualizaciones",
+      "body": "Switch no pudo leer la fuente de versiones. La instalación sigue intacta.",
+      "action": "Comprueba tu conexión y reinténtalo."
+    }
+  }
+}

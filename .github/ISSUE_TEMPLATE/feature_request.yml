@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement to DSH Switch.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and where the current behavior falls short. Omit private paths and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the outcome you want and how you would recognize it.
+    validations:
+      required: true

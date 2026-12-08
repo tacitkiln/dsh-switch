@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Prepare the locked Electron runtime for isolated tests
+        run: node node_modules/electron/install.js
+      - run: npm run check
+      - run: npm run test:unit
+      - run: npm run test:shell
+      - run: npm run build:win
+      - run: npm run test:artifact

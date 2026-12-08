@@ -1,0 +1,501 @@
+{
+  "installer": {
+    "clean": "Official Mode is verified. The uninstaller will check it again before removing DSH Switch.",
+    "restore": "DSH needs restoration. The uninstaller will restore and verify Official Mode before removing DSH Switch.",
+    "unrecoverable": "Official Mode could not be verified. Your recovery files can be kept for manual recovery.",
+    "cache": "Delete cached images and Switch logs",
+    "escape": "Remove DSH Switch only and keep recovery files & offline instructions",
+    "busy": "Close DSH and other Switch operations, then retry. The recovery files have been kept.",
+    "timeout": "The restore exceeded 60 seconds and was stopped. Your recovery files have been kept. Retry Emergency Recovery before uninstalling.",
+    "failed": "The installation changed or could not be verified. Review it in DSH Switch and try again.",
+    "setupFailed": "Setup could not finish. Close DSH Switch, check the installation folder, and retry.",
+    "review": "Review the DSH installation before removing DSH Switch."
+  },
+  "ui": {
+    "endonym": "English",
+    "home": "Home",
+    "settings": "Settings",
+    "tools": "Tools",
+    "back": "Back",
+    "mode": "Current mode",
+    "officialMode": "Official Mode",
+    "patchedMode": "Patched Mode",
+    "attention": "Attention needed",
+    "checking": "Checking installation…",
+    "process": "DSH process",
+    "running": "Running",
+    "stopped": "Closed",
+    "origin": "Archive origin",
+    "installer_verified": "Official release verified",
+    "local_baseline_verified": "Local baseline verified",
+    "user_confirmed_local": "User-confirmed local match",
+    "pending": "Local copy awaiting confirmation",
+    "unverified_blocked": "Origin unverified",
+    "match": "Host / extension",
+    "official": "Official DSH",
+    "officialHint": "Use the original installation",
+    "patched": "Patched DSH",
+    "patchedHint": "Use the local extension image",
+    "rescue": "Emergency Recovery",
+    "rescueHint": "Restore Official Mode without launching",
+    "pass": "Passed",
+    "fail": "Failed",
+    "unknown": "Unknown",
+    "na": "Not applicable",
+    "details": "Technical details",
+    "refresh": "Refresh status",
+    "ready": "Status checked",
+    "wait": "Save your work and close DSH. Status refreshes automatically.",
+    "review": "Review the installation before launching.",
+    "stageInspect": "Inspecting files",
+    "stagePrepare": "Preparing the local image",
+    "stagePublish": "Verifying and saving the image",
+    "stageRestore": "Restoring Official Mode",
+    "stageBoot": "Waiting for startup verification",
+    "elapsed": "{seconds} s",
+    "checklist": "Installation verification",
+    "evidence": "Based on files, profile settings and visible processes. In-memory extensions are not inspected.",
+    "layout": "Active file layout",
+    "provenance": "Archive provenance",
+    "hostIdentity": "Host identity",
+    "extensionInputs": "Extension inputs",
+    "guardAndTree": "Image integrity",
+    "profile": "Profile activation",
+    "updateChannel": "Update channel",
+    "processVisibility": "Process visibility",
+    "layoutDesc": "Checks for conflicts between the official archive and patched folder.",
+    "provenanceDesc": "Verifies the origin of the original DSH archive.",
+    "hostIdentityDesc": "Compares the patched image with the current DSH host files.",
+    "extensionInputsDesc": "Matches the installed extension and its dependencies to the image.",
+    "guardAndTreeDesc": "Checks the image manifest, entry guard, and file integrity.",
+    "profileDesc": "Checks the active profile’s extension setting against the current mode.",
+    "updateChannelDesc": "Auto-updates run in Official Mode and pause in Patched Mode.",
+    "processVisibilityDesc": "Checks that Switch can detect running DSH processes.",
+    "storage": "Storage & diagnostics",
+    "images": "Cached images",
+    "quarantine": "Protected originals",
+    "prune": "Prune Cache",
+    "export": "Export diagnostic ZIP",
+    "exportHint": "The ZIP contains a sanitized summary. Your files and conversations are excluded.",
+    "compatibility": "Extension compatibility",
+    "principle": "Layer 1 supports the dsh-purge family. Switch prepares a separate image using the installed extension and keeps the original archive for Official Mode. An explicit Patched launch may run extension code with your user permissions.",
+    "contract": "Required interfaces",
+    "drift": "Unmatched changes",
+    "noManifest": "No image report is available yet.",
+    "noDrift": "All required targets matched.",
+    "trend": "{current} unmatched · change since last build: {delta}",
+    "firstBuild": "{current} unmatched · no earlier build to compare",
+    "cachedReport": "Last cached image",
+    "change": "Change",
+    "targets": "Target files",
+    "missing": "Missing",
+    "hint": "Expected text",
+    "reference": "Upstream reference",
+    "language": "Language",
+    "install": "DSH installation",
+    "browse": "Browse for DSH…",
+    "extension": "Detected extension",
+    "none": "None detected",
+    "behavior": "Launch behavior",
+    "autoClose": "Close Switch after a verified DSH launch",
+    "about": "About",
+    "version": "Version",
+    "author": "Author",
+    "repository": "GitHub repository",
+    "updates": "DSH Switch updates",
+    "checkUpdates": "Check for updates",
+    "unconfigured": "This local build has no public release feed configured.",
+    "noRelease": "No public release is available yet.",
+    "current": "You have the current release.",
+    "available": "Version {version} is available.",
+    "releases": "View releases in browser",
+    "cancel": "Cancel",
+    "confirm": "Continue",
+    "confirmRescue": "Restore the selected installation to Official Mode? Switch will preserve the current image and disable the managed extension in the selected profile.",
+    "confirmPrune": "Remove eligible obsolete cached images and abandoned staging files? Protected originals are kept.",
+    "launched": "DSH launched",
+    "recovered": "Official Mode restored",
+    "pruned": "Removed {count} cached items.",
+    "exported": "Diagnostic ZIP saved.",
+    "rolledBack": "Official Mode was restored after the launch attempt."
+  },
+  "errors": {
+    "ALREADY_RUNNING_UNVERIFIED": {
+      "title": "Another DSH window is open",
+      "body": "Switch could not verify this launch and left the running session open.",
+      "action": "Save your work, exit DSH normally and try the launch again."
+    },
+    "ARCHIVE_AMBIGUOUS": {
+      "title": "Several files could be the original",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "ARCHIVE_MISSING": {
+      "title": "Original archive missing",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "ASAR_INJECTION_MARKER": {
+      "title": "The archive contains signs of changes",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "ASAR_INVALID": {
+      "title": "The archive could not be verified",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "ASAR_LINK_UNRESOLVED": {
+      "title": "A file link cannot be verified",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "ASAR_NOT_RESTORED": {
+      "title": "The original archive is still parked",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "BOOT_EXITED": {
+      "title": "DSH closed during startup",
+      "body": "The previous launch did not finish as requested. Check the current mode before opening DSH again.",
+      "action": "Review the checklist in Tools. Use Official DSH once the installation is ready."
+    },
+    "BOOT_ID_INVALID": {
+      "title": "The launch reference is invalid",
+      "body": "Saved records do not give a clear recovery point. Existing copies may be needed to finish recovery.",
+      "action": "Keep the recovery files and follow the offline recovery guide before launching."
+    },
+    "BOOT_IN_PROGRESS": {
+      "title": "A launch is still being checked",
+      "body": "Another operation may still own the installation. Switch waits for exclusive access before changing files.",
+      "action": "Wait for the other operation to finish, then refresh the status."
+    },
+    "BOOT_INTENT_INVALID": {
+      "title": "The saved launch record is unreadable",
+      "body": "Saved records do not give a clear recovery point. Existing copies may be needed to finish recovery.",
+      "action": "Keep the recovery files and follow the offline recovery guide before launching."
+    },
+    "BOOT_INTERRUPTED": {
+      "title": "The last launch was interrupted",
+      "body": "The previous launch did not finish as requested. Check the current mode before opening DSH again.",
+      "action": "Review the checklist in Tools. Use Official DSH once the installation is ready."
+    },
+    "BOOT_SPAWN_FAILED": {
+      "title": "DSH could not start",
+      "body": "The previous launch did not finish as requested. Check the current mode before opening DSH again.",
+      "action": "Review the checklist in Tools. Use Official DSH once the installation is ready."
+    },
+    "BUILD_FAILED": {
+      "title": "Image preparation stopped",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "BUILD_INPUT_CHANGED": {
+      "title": "Files changed during preparation",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "CONFIG_UNREADABLE": {
+      "title": "Saved settings cannot be read",
+      "body": "Switch needs a readable configuration and one valid DSH installation before it can act.",
+      "action": "Open Settings and select the installed DSH executable. If it is missing, use the official DSH installer."
+    },
+    "DISK_SPACE_LOW": {
+      "title": "More disk space is needed",
+      "body": "The selected storage cannot support this operation safely. Switch stops before relying on an unsafe move.",
+      "action": "Check local disk space, permissions and installation paths. Keep all recovery copies."
+    },
+    "DSH_NOT_STOPPED": {
+      "title": "Waiting for DSH to close",
+      "body": "DSH is running, or Windows could not confirm it has stopped. File moves must wait.",
+      "action": "Save your work and exit DSH normally. Retry once its status shows it is closed."
+    },
+    "ENGINE_FAILURE": {
+      "title": "The operation could not finish",
+      "body": "Switch could not confirm completion. The window stays open so you can inspect the current state.",
+      "action": "Refresh the status and review Technical details before retrying."
+    },
+    "ENGINE_PROTOCOL_INVALID": {
+      "title": "No reliable result was received",
+      "body": "Switch could not confirm completion. The window stays open so you can inspect the current state.",
+      "action": "Refresh the status and review Technical details before retrying."
+    },
+    "ENTRY_MODULE_KIND_UNKNOWN": {
+      "title": "This startup file is unsupported",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "EXPORT_PATH_INVALID": {
+      "title": "Choose another ZIP destination",
+      "body": "The ZIP needs its own destination outside DSH and Switch storage.",
+      "action": "Select a new ZIP file in Documents."
+    },
+    "EXTENSION_INPUT_CHANGED": {
+      "title": "The installed extension has changed",
+      "body": "The saved image no longer matches the current installation or inputs. A fresh verification is needed before using it.",
+      "action": "Review the current installation in Tools before preparing another image."
+    },
+    "EXTENSION_NOT_FOUND": {
+      "title": "Compatible extension not found",
+      "body": "No supported local extension was detected in the selected profile. Official files do not require an extension.",
+      "action": "Check the selected installation or use Official DSH."
+    },
+    "EXTRA_ASAR_OFF_PRESENT": {
+      "title": "An extra archive is present",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "GATE_ASAR_CONFLICT": {
+      "title": "Two app layouts overlap",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "HANDOFF_ACTIVE": {
+      "title": "Another tool is working on DSH",
+      "body": "Another operation may still own the installation. Switch waits for exclusive access before changing files.",
+      "action": "Wait for the other operation to finish, then refresh the status."
+    },
+    "HOST_CHANGED": {
+      "title": "The DSH installation has changed",
+      "body": "The saved image no longer matches the current installation or inputs. A fresh verification is needed before using it.",
+      "action": "Review the current installation in Tools before preparing another image."
+    },
+    "HOST_FUSE_BLOCKED": {
+      "title": "This host cannot load a patched image",
+      "body": "Patched Mode cannot be prepared safely on this installation. Official Mode and recovery remain available for inspection.",
+      "action": "Use Official DSH or Emergency Recovery. Keep your existing profile files."
+    },
+    "IMAGE_DIRTY": {
+      "title": "The image failed verification",
+      "body": "The saved image no longer matches the current installation or inputs. A fresh verification is needed before using it.",
+      "action": "Review the current installation in Tools before preparing another image."
+    },
+    "INSTALL_MISSING": {
+      "title": "DSH installation not found",
+      "body": "Switch needs a readable configuration and one valid DSH installation before it can act.",
+      "action": "Open Settings and select the installed DSH executable. If it is missing, use the official DSH installer."
+    },
+    "INSTALL_SELECTION_REQUIRED": {
+      "title": "Choose your DSH installation",
+      "body": "Switch needs a readable configuration and one valid DSH installation before it can act.",
+      "action": "Open Settings and select the installed DSH executable. If it is missing, use the official DSH installer."
+    },
+    "INTENT_RETRY": {
+      "title": "The operation record is busy",
+      "body": "Another operation may still own the installation. Switch waits for exclusive access before changing files.",
+      "action": "Wait for the other operation to finish, then refresh the status."
+    },
+    "INTENT_REVIEW": {
+      "title": "An interrupted operation needs review",
+      "body": "Saved records do not give a clear recovery point. Existing copies may be needed to finish recovery.",
+      "action": "Keep the recovery files and follow the offline recovery guide before launching."
+    },
+    "INVALID_ACTION": {
+      "title": "This request is unavailable",
+      "body": "This request cannot make the requested change. You can continue inspecting the installation.",
+      "action": "Return to the main window and choose an available action."
+    },
+    "JOURNAL_INVALID": {
+      "title": "The recovery record does not match",
+      "body": "Saved records do not give a clear recovery point. Existing copies may be needed to finish recovery.",
+      "action": "Keep the recovery files and follow the offline recovery guide before launching."
+    },
+    "KEEP_NOT_READY": {
+      "title": "The current mode is not ready",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "LAUNCHED_VERIFIED": {
+      "title": "Patched DSH started",
+      "body": "DSH returned a matching startup receipt and the process remained open.",
+      "action": "Continue in DSH."
+    },
+    "LOCK_BUSY": {
+      "title": "Another operation is in progress",
+      "body": "Another operation may still own the installation. Switch waits for exclusive access before changing files.",
+      "action": "Wait for the other operation to finish, then refresh the status."
+    },
+    "MANAGED_EXTENSION_CONFLICT": {
+      "title": "Several extensions match",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "NEEDS_USER_REVIEW": {
+      "title": "Review the recovered installation",
+      "body": "The previous launch did not finish as requested. Check the current mode before opening DSH again.",
+      "action": "Review the checklist in Tools. Use Official DSH once the installation is ready."
+    },
+    "OFFICIAL_LAUNCH_FAILED": {
+      "title": "Official DSH did not open",
+      "body": "The previous launch did not finish as requested. Check the current mode before opening DSH again.",
+      "action": "Review the checklist in Tools. Use Official DSH once the installation is ready."
+    },
+    "OFFICIAL_LAYOUT_INVALID": {
+      "title": "Official Mode is not ready",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "OTHER_PROFILE_EXTENSION_ACTIVE": {
+      "title": "Another profile uses the extension",
+      "body": "A different profile still enables the extension. Switch changed only the selected profile.",
+      "action": "Review the listed profiles separately before using them."
+    },
+    "PATCH_HARD_FAILURE": {
+      "title": "An extension change could not be applied",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "PATCH_HIT_RATE_LOW": {
+      "title": "Too few changes matched",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "PATCH_REPORT_INVALID": {
+      "title": "The extension report is inconsistent",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "PATCHED_LAYOUT_INVALID": {
+      "title": "Patched Mode is not ready",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "PLUGIN_LOAD_FAILED": {
+      "title": "The extension could not load",
+      "body": "The staging copy did not pass preparation. Switch requires a verified image before activating it.",
+      "action": "Review extension compatibility in Tools or return to Official Mode."
+    },
+    "PROFILE_BACKUP_TOO_LARGE": {
+      "title": "The profile is too large to back up",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "PROFILE_CONCURRENT_MODIFICATION": {
+      "title": "The profile changed during the operation",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "PROFILE_NOT_OFF": {
+      "title": "Extension deactivation is unconfirmed",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "PROFILE_NOT_ON": {
+      "title": "Extension activation is unconfirmed",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "PROFILE_UNKNOWN": {
+      "title": "The profile cannot be verified",
+      "body": "Switch cannot confirm a safe change to the selected profile. Launch readiness must be verified again.",
+      "action": "Close other profile editors, keep a copy of the profile and inspect the checklist in Tools."
+    },
+    "PROVENANCE_CONFIRMATION_REQUIRED": {
+      "title": "Confirm this local copy",
+      "body": "This archive matches local evidence only. Its origin has not been verified against an official release.",
+      "action": "Confirm only if you recognize this copy and have independently checked its fingerprint."
+    },
+    "PROVENANCE_UNREADABLE": {
+      "title": "The origin record cannot be read",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "PROVENANCE_UNVERIFIED": {
+      "title": "The archive’s origin is uncertain",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "PUBLISH_RECOVERY_AMBIGUOUS": {
+      "title": "Several saved images need review",
+      "body": "Saved records do not give a clear recovery point. Existing copies may be needed to finish recovery.",
+      "action": "Keep the recovery files and follow the offline recovery guide before launching."
+    },
+    "READ_ONLY_ACTION": {
+      "title": "This inspection is read-only",
+      "body": "This request cannot make the requested change. You can continue inspecting the installation.",
+      "action": "Return to the main window and choose an available action."
+    },
+    "ROLLBACK_PROCESS_BUSY": {
+      "title": "Recovery is waiting for DSH",
+      "body": "DSH is running, or Windows could not confirm it has stopped. File moves must wait.",
+      "action": "Save your work and exit DSH normally. Retry once its status shows it is closed."
+    },
+    "STATE_ROOT_UNAVAILABLE": {
+      "title": "Local storage is unavailable",
+      "body": "The selected storage cannot support this operation safely. Switch stops before relying on an unsafe move.",
+      "action": "Check local disk space, permissions and installation paths. Keep all recovery copies."
+    },
+    "STATE_ROOT_UNC_FALLBACK": {
+      "title": "Using alternate local storage",
+      "body": "Switch uses a separate local folder because the normal storage location is on a network share.",
+      "action": "Keep this folder with your recovery records."
+    },
+    "TAMPERED": {
+      "title": "Unexpected image changes",
+      "body": "Files in the active image differ from its recorded contents. Review is required before trusting this copy.",
+      "action": "Export diagnostics in Tools, then use Emergency Recovery to return to Official Mode."
+    },
+    "TX_OWNER_LOST": {
+      "title": "The operation lost its lock",
+      "body": "Another operation may still own the installation. Switch waits for exclusive access before changing files.",
+      "action": "Wait for the other operation to finish, then refresh the status."
+    },
+    "UNPACKED_MISMATCH": {
+      "title": "Companion files do not match",
+      "body": "Switch cannot establish a trustworthy original from the available files. It will not select a replacement by guesswork.",
+      "action": "Keep all copies. Verify the installation with the official DSH installer before retrying."
+    },
+    "UNSAFE_PATH": {
+      "title": "The file location cannot be used safely",
+      "body": "The selected storage cannot support this operation safely. Switch stops before relying on an unsafe move.",
+      "action": "Check local disk space, permissions and installation paths. Keep all recovery copies."
+    },
+    "UNVERIFIED_RUNNING": {
+      "title": "DSH is open but startup is unconfirmed",
+      "body": "Switch could not verify this launch and left the running session open.",
+      "action": "Save your work, exit DSH normally and try the launch again."
+    },
+    "UPDATE_CHANNEL_CONFLICT": {
+      "title": "Update settings do not match",
+      "body": "The files on disk do not yet form a verified launch layout. Switch requires a consistent installation before launch.",
+      "action": "Close DSH and use Emergency Recovery. Keep both copies if recovery asks for review."
+    },
+    "USER_AREA_BLOCKED": {
+      "title": "This profile needs protection",
+      "body": "Patched Mode cannot be prepared safely on this installation. Official Mode and recovery remain available for inspection.",
+      "action": "Use Official DSH or Emergency Recovery. Keep your existing profile files."
+    },
+    "USER_AREA_NOTICE": {
+      "title": "Personal settings detected",
+      "body": "Switch detected personal settings during its profile check. The notice does not request changes to those files.",
+      "action": "Keep your settings and review Technical details if needed."
+    },
+    "USER_AREA_UNVERIFIED": {
+      "title": "Profile protection cannot be confirmed",
+      "body": "Patched Mode cannot be prepared safely on this installation. Official Mode and recovery remain available for inspection.",
+      "action": "Use Official DSH or Emergency Recovery. Keep your existing profile files."
+    },
+    "VAULT_RENAME_FAILED": {
+      "title": "Safe file moves are unavailable",
+      "body": "The selected storage cannot support this operation safely. Switch stops before relying on an unsafe move.",
+      "action": "Check local disk space, permissions and installation paths. Keep all recovery copies."
+    },
+    "VERIFICATION_INCOMPLETE": {
+      "title": "Some checks need attention",
+      "body": "One or more checks failed or lack evidence. Switch has not confirmed that this mode is ready.",
+      "action": "Inspect the individual results in Tools before launching."
+    },
+    "WRITE_INCOMPLETE": {
+      "title": "A file could not be fully saved",
+      "body": "Switch could not confirm completion. The window stays open so you can inspect the current state.",
+      "action": "Refresh the status and review Technical details before retrying."
+    }
+  },
+  "shell": {
+    "updateFailed": {
+      "title": "Update check unavailable",
+      "body": "Switch could not read the release feed. Your installation was not changed.",
+      "action": "Check your connection and try again."
+    }
+  }
+}

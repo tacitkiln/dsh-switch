@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1B2230"/><stop offset="1" stop-color="#0F131B"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#F4F8FF"/><stop offset="1" stop-color="#8EC5FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="62" y="62" width="900" height="900" rx="198" fill="url(#tile)"/>
+  <path d="M62.5 260A197.5 197.5 0 0 1 260 62.5H764A197.5 197.5 0 0 1 961.5 260" fill="none" stroke="#fff" stroke-opacity=".12"/>
+  <g fill="url(#ice)">
+    <path d="M190 420Q303 422 404 346L568 222Q555 357 454 438L350 518Q248 511 190 420Z"/>
+    <path d="M298 582Q388 570 490 489L716 322Q705 470 582 562L459 653Q373 655 298 582Z"/>
+  </g>
+  <circle cx="811" cy="811" r="160" fill="#10151e"/>
+  <circle cx="811" cy="811" r="144" fill="#34D399"/>
+  <path d="M733 752H829V725L891 770 829 815V788H733ZM889 870H793V897L731 852 793 807V834H889Z" fill="#101923"/>
+</svg>

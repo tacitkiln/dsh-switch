@@ -1,0 +1,15 @@
+DSH Switch | Offline recovery to Official Mode
+
+1. Save your work. Exit DSH, Switch and any updater normally. In Task Manager confirm that no DeepSeek Harness process remains. If you cannot verify this, stop here.
+
+2. Identify the selected DSH installation, DSH_HOME and profile from Switch's config.json. The usual Switch state folder is %LOCALAPPDATA%\DSH Switch. For redirected storage, use the local state and vault locations recorded for this installation. Make independent backup copies of resources, your selected profile and Switch recovery records. Keep quarantine, tool, backups and journal.json. Never overwrite the only copy.
+
+3. In the installation's resources folder, identify the original archive using a trusted official copy for this exact release or its previously verified digest in state\provenance.json. In PowerShell, Get-FileHash -Algorithm SHA256 -LiteralPath "path-to-file" shows a file's digest. Check the installation and app.asar.unpacked match that same release. A filename or an unknown local hash alone cannot prove origin. If there is no trusted match, multiple candidates, damaged data or an active handoff, preserve everything. Use the official installer to repair the matching release or seek support.
+
+4. With DSH stopped, move resources\app, if present, into a new empty recovery folder outside the installation on the same drive. Keep it. If the verified archive is app.asar.dshswitch-off, rename it to app.asar only when the destination is absent. Leave a verified app.asar in place. If both names exist, preserve both outside active use until their identity is resolved. Do not overwrite an archive, edit its bytes or move app.asar.unpacked.
+
+5. If app-update.yml.dshswitch-off is the sole update file, rename it to app-update.yml. If both exist, or a previously present update file is missing, stop and repair from the matching official release. When no update file ever existed, leave it absent.
+
+6. Back up DSH_HOME\profiles\<selected profile>\package.json before editing. In dsh.profile.bundles and dsh.profile.plugins (if present), remove only the entries for the identified managed dsh-purge family package, including duplicates. Preserve order, dependencies and all other settings. Save valid JSON, reopen and verify. If the file never existed, leave it absent. If unreadable, malformed or ambiguous, stop and use a known good backup or seek support.
+
+7. Start Switch first if available. Use Emergency Recovery to reconcile the saved intent, then inspect the eight checks in Tools. Confirm that app.asar is verified, resources\app and app.asar.dshswitch-off are absent, the update channel is restored and the chosen profile is off. Only then open Official DSH. If a check is uncertain, keep DSH closed and retain all recovery files. Inspect other profiles separately.

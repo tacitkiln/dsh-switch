@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DSH Switch</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="icons.js"></script><script defer src="i18n.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="brandmark" data-icon="brand"></span><h1>DSH Switch</h1></div>
+<nav><button id="toolsNav" class="iconBtn" data-icon="tools" data-label="tools"></button><button id="settingsNav" class="iconBtn" data-icon="settings" data-label="settings"></button></nav></header>
+<main>
+<section id="home">
+  <article class="status"><div class="statusTop"><div><div class="eyebrow" data-t="mode"></div><h2 id="mode"></h2></div><button id="refresh" class="iconBtn" data-icon="refresh" data-label="refresh"></button></div>
+    <dl><dt data-t="process"></dt><dd id="runningStatus"></dd><dt data-t="origin"></dt><dd id="origin"></dd><dt data-t="match"></dt><dd id="match"></dd></dl>
+  </article>
+  <div id="actions">
+    <button class="choice" id="official" disabled><span class="symbol mint" data-icon="shield"></span><span><b data-t="official"></b><small data-t="officialHint"></small></span><span class="arrow" data-icon="arrow"></span></button>
+    <button class="choice" id="patched" disabled><span class="symbol amber" data-icon="unlock"></span><span><b data-t="patched"></b><small data-t="patchedHint"></small></span><span class="arrow" data-icon="arrow"></span></button>
+    <button class="choice" id="rescue" disabled><span class="symbol rose" data-icon="recover"></span><span><b data-t="rescue"></b><small data-t="rescueHint"></small></span><span class="arrow" data-icon="arrow"></span></button>
+  </div>
+</section>
+<section id="tools" hidden>
+  <div class="viewTitle"><button class="iconBtn back" data-icon="back" data-label="back"></button><h2 data-t="tools"></h2></div>
+  <article><h3 data-t="checklist"></h3><ul id="checks"></ul><p data-t="evidence"></p></article>
+  <article><h3 data-t="storage"></h3><dl><dt data-t="images"></dt><dd id="images"></dd><dt data-t="quarantine"></dt><dd id="quarantine"></dd></dl>
+    <div class="buttons"><button id="prune" data-t="prune"></button><button id="export" data-t="export"></button></div><p data-t="exportHint"></p></article>
+  <article><h3 data-t="compatibility"></h3><p data-t="principle"></p><details><summary data-t="contract"></summary><code>applyPatches · ALL_PATCHES · summarizeApplyReport</code></details>
+    <h4 data-t="drift"></h4><p id="trend"></p><div class="scrollTable"><table id="driftTable" hidden><thead><tr><th data-t="change"></th><th data-t="targets"></th><th data-t="missing"></th><th data-t="hint"></th></tr></thead><tbody></tbody></table></div>
+    <button id="reference" hidden data-t="reference"></button></article>
+</section>
+<section id="settings" hidden>
+  <div class="viewTitle"><button class="iconBtn back" data-icon="back" data-label="back"></button><h2 data-t="settings"></h2></div>
+  <article><label for="language" data-t="language"></label><select id="language"></select></article>
+  <article><h3 data-t="install"></h3><p id="exe"></p><button id="browse" data-t="browse"></button><h4 data-t="extension"></h4><p id="extensions"></p></article>
+  <article><h3 data-t="behavior"></h3><label class="toggle"><input type="checkbox" id="autoClose"><span data-t="autoClose"></span></label></article>
+  <article><h3 data-t="updates"></h3><button id="update" data-t="checkUpdates"></button><p id="updateStatus" role="status"></p><button id="releases" data-t="releases" hidden></button></article>
+  <article><h3 data-t="about"></h3>
+    <dl><dt data-t="version"></dt><dd id="aboutVersion"></dd>
+      <dt id="aboutAuthorLabel" data-t="author" hidden></dt><dd id="aboutAuthor" hidden></dd></dl>
+    <button id="repository" data-t="repository" hidden></button></article>
+</section>
+<section class="feedback" aria-live="polite" aria-atomic="true">
+  <div class="line"><span class="statusDot"></span><strong id="message"></strong><time id="elapsed"></time></div>
+  <progress id="progress" max="100" hidden></progress><div id="messages"></div><p id="wait" data-t="wait" hidden></p>
+  <details id="detailBox" hidden><summary data-t="details"></summary><pre id="raw"></pre></details>
+</section>
+</main>
+<dialog id="confirmDialog"><h2 id="dialogTitle"></h2><p id="dialogBody"></p><p id="dialogAction"></p>
+<details id="confirmDetails"><summary data-t="details"></summary><pre id="confirmRaw"></pre></details>
+<form method="dialog"><button value="cancel" autofocus data-t="cancel"></button><button value="yes" data-t="confirm"></button></form></dialog>
+</body></html>

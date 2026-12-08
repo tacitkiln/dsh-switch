@@ -1,0 +1,501 @@
+{
+  "installer": {
+    "clean": "已验证官方模式。移除 DSH Switch 前将再次检查。",
+    "restore": "DSH 需要恢复。卸载程序将先恢复并验证官方模式，再移除 DSH Switch。",
+    "unrecoverable": "无法验证官方模式。可以保留恢复文件，稍后手动恢复。",
+    "cache": "删除缓存映像和 Switch 日志",
+    "escape": "仅移除 DSH Switch，并保留恢复文件和离线说明",
+    "busy": "请关闭 DSH，等待其他 Switch 操作结束后重试。恢复文件已保留。",
+    "timeout": "恢复超过 60 秒，操作已停止。恢复文件已保留。请先尝试紧急恢复，再卸载。",
+    "failed": "安装状态已更改或无法验证。请打开 DSH Switch 检查后重试。",
+    "setupFailed": "安装未能完成。请关闭 DSH Switch，检查安装目录后重试。",
+    "review": "移除 DSH Switch 前请检查 DSH 安装状态。"
+  },
+  "ui": {
+    "endonym": "简体中文",
+    "home": "主页",
+    "settings": "设置",
+    "tools": "工具",
+    "back": "返回",
+    "mode": "当前模式",
+    "officialMode": "官方模式",
+    "patchedMode": "补丁模式",
+    "attention": "需要处理",
+    "checking": "正在检查安装…",
+    "process": "DSH 进程",
+    "running": "运行中",
+    "stopped": "已退出",
+    "origin": "归档来源",
+    "installer_verified": "已验证官方发布版本",
+    "local_baseline_verified": "本地基线已验证",
+    "user_confirmed_local": "用户已确认本地匹配",
+    "pending": "本地副本等待确认",
+    "unverified_blocked": "来源未获验证",
+    "match": "宿主 / 扩展",
+    "official": "官方 DSH",
+    "officialHint": "使用原始安装",
+    "patched": "补丁版 DSH",
+    "patchedHint": "使用本地扩展镜像",
+    "rescue": "紧急恢复",
+    "rescueHint": "恢复官方模式，保留关闭状态",
+    "pass": "通过",
+    "fail": "未通过",
+    "unknown": "未知",
+    "na": "不适用",
+    "details": "技术详情",
+    "refresh": "刷新状态",
+    "ready": "状态已核验",
+    "wait": "请保存工作并退出 DSH。状态将自动刷新。",
+    "review": "启动前请检查安装状态。",
+    "stageInspect": "正在核对文件",
+    "stagePrepare": "正在准备本地镜像",
+    "stagePublish": "正在验证并保存镜像",
+    "stageRestore": "正在恢复官方模式",
+    "stageBoot": "正在等待启动验证",
+    "elapsed": "{seconds} 秒",
+    "checklist": "安装核验",
+    "evidence": "依据文件、配置和可见进程核验。未检查内存中的扩展。",
+    "layout": "活动文件布局",
+    "provenance": "归档来源",
+    "hostIdentity": "宿主标识",
+    "extensionInputs": "扩展输入",
+    "guardAndTree": "镜像完整性",
+    "profile": "配置启用状态",
+    "updateChannel": "更新通道",
+    "processVisibility": "进程可见性",
+    "layoutDesc": "检查官方归档与补丁目录是否处于无冲突状态",
+    "provenanceDesc": "检查官方原始归档是否已通过来源校验",
+    "hostIdentityDesc": "检查补丁镜像是否与当前 DSH 宿主文件一致",
+    "extensionInputsDesc": "检查当前扩展版本与依赖是否与镜像一致",
+    "guardAndTreeDesc": "检查补丁镜像清单、入口守卫与文件完整性",
+    "profileDesc": "检查当前配置中的扩展开关是否与模式一致",
+    "updateChannelDesc": "检查自动更新在官方模式下是否启用、在补丁模式下是否暂停",
+    "processVisibilityDesc": "检查 Switch 能否识别正在运行的 DSH 进程",
+    "storage": "存储与诊断",
+    "images": "缓存镜像",
+    "quarantine": "受保护的原件",
+    "prune": "清理缓存",
+    "export": "导出诊断 ZIP",
+    "exportHint": "ZIP 仅包含脱敏摘要，不含个人文件或对话。",
+    "compatibility": "扩展兼容性",
+    "principle": "第 1 层支持 dsh-purge 系列。Switch 使用已安装的扩展准备独立镜像，为官方模式保留原始归档。主动选择补丁启动时，扩展代码可能以你的用户权限运行。",
+    "contract": "所需接口",
+    "drift": "未匹配的修改",
+    "noManifest": "尚无镜像报告。",
+    "noDrift": "所有必需目标均已匹配。",
+    "trend": "{current} 项未匹配 · 较上次构建变化 {delta}",
+    "firstBuild": "{current} 项未匹配 · 没有可比较的历史构建",
+    "cachedReport": "最近的缓存镜像",
+    "change": "修改项",
+    "targets": "目标文件",
+    "missing": "缺失数",
+    "hint": "预期文本",
+    "reference": "上游参考",
+    "language": "语言",
+    "install": "DSH 安装位置",
+    "browse": "浏览并选择 DSH…",
+    "extension": "检测到的扩展",
+    "none": "未检测到",
+    "behavior": "启动行为",
+    "autoClose": "经核验启动 DSH 后关闭 Switch",
+    "about": "关于",
+    "version": "版本",
+    "author": "作者",
+    "repository": "GitHub 仓库",
+    "updates": "DSH Switch 更新",
+    "checkUpdates": "检查更新",
+    "unconfigured": "此本地构建尚未配置公开发布源。",
+    "noRelease": "尚无公开发布版本。",
+    "current": "当前已是最新发布版本。",
+    "available": "版本 {version} 已发布。",
+    "releases": "在浏览器中查看版本",
+    "cancel": "取消",
+    "confirm": "继续",
+    "confirmRescue": "将选定安装恢复至官方模式？Switch 将保留当前镜像，并在选定配置中停用受管理的扩展。",
+    "confirmPrune": "清理符合条件的旧缓存镜像和已废弃的临时文件？受保护的原件会保留。",
+    "launched": "DSH 已启动",
+    "recovered": "已恢复官方模式",
+    "pruned": "已清理 {count} 项缓存。",
+    "exported": "诊断 ZIP 已保存。",
+    "rolledBack": "启动尝试后已恢复官方模式。"
+  },
+  "errors": {
+    "ALREADY_RUNNING_UNVERIFIED": {
+      "title": "另一个 DSH 窗口已打开",
+      "body": "Switch 未能核实本次启动，已保留正在运行的会话。",
+      "action": "请保存工作，正常退出 DSH 后重试启动。"
+    },
+    "ARCHIVE_AMBIGUOUS": {
+      "title": "无法确定哪个文件是原件",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "ARCHIVE_MISSING": {
+      "title": "找不到原始归档",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "ASAR_INJECTION_MARKER": {
+      "title": "归档存在修改痕迹",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "ASAR_INVALID": {
+      "title": "无法验证归档",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "ASAR_LINK_UNRESOLVED": {
+      "title": "无法验证文件链接",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "ASAR_NOT_RESTORED": {
+      "title": "原始归档尚未归位",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "BOOT_EXITED": {
+      "title": "DSH 在启动时退出",
+      "body": "上次启动未按请求完成。再次打开 DSH 前，请核对当前模式。",
+      "action": "请查看工具中的核验清单，待安装就绪后再启动官方 DSH。"
+    },
+    "BOOT_ID_INVALID": {
+      "title": "启动标识无效",
+      "body": "现有记录无法确定可靠的恢复点。完成恢复可能需要已保存的副本。",
+      "action": "请保留恢复文件，并在启动前按照离线恢复指南检查安装。"
+    },
+    "BOOT_IN_PROGRESS": {
+      "title": "正在核验上一次启动",
+      "body": "安装可能仍由另一操作占用。Switch 会先等待独占访问，再更改文件。",
+      "action": "请等待另一操作结束，再刷新状态。"
+    },
+    "BOOT_INTENT_INVALID": {
+      "title": "保存的启动记录无法验证",
+      "body": "现有记录无法确定可靠的恢复点。完成恢复可能需要已保存的副本。",
+      "action": "请保留恢复文件，并在启动前按照离线恢复指南检查安装。"
+    },
+    "BOOT_INTERRUPTED": {
+      "title": "上一次启动中断",
+      "body": "上次启动未按请求完成。再次打开 DSH 前，请核对当前模式。",
+      "action": "请查看工具中的核验清单，待安装就绪后再启动官方 DSH。"
+    },
+    "BOOT_SPAWN_FAILED": {
+      "title": "DSH 未能启动",
+      "body": "上次启动未按请求完成。再次打开 DSH 前，请核对当前模式。",
+      "action": "请查看工具中的核验清单，待安装就绪后再启动官方 DSH。"
+    },
+    "BUILD_FAILED": {
+      "title": "镜像准备中止",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "BUILD_INPUT_CHANGED": {
+      "title": "准备期间文件发生变化",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "CONFIG_UNREADABLE": {
+      "title": "无法读取已保存的设置",
+      "body": "Switch 需要可读取的配置和一个有效的 DSH 安装，才能执行操作。",
+      "action": "请在设置中选择已安装的 DSH 可执行文件。如果文件缺失，请使用 DSH 官方安装程序。"
+    },
+    "DISK_SPACE_LOW": {
+      "title": "可用磁盘空间不足",
+      "body": "当前存储条件不足以安全完成操作。Switch 会在执行不安全的移动前停止。",
+      "action": "请检查可用磁盘空间、权限和安装路径，并保留所有恢复副本。"
+    },
+    "DSH_NOT_STOPPED": {
+      "title": "正在等待 DSH 退出",
+      "body": "DSH 仍在运行，或 Windows 无法确认它已退出。文件移动需要等待。",
+      "action": "请保存工作并正常退出 DSH，待状态显示已退出后再试。"
+    },
+    "ENGINE_FAILURE": {
+      "title": "操作未能完成",
+      "body": "Switch 无法确认操作完成。窗口会保持打开，以便检查当前状态。",
+      "action": "请刷新状态，查看技术详情后再试。"
+    },
+    "ENGINE_PROTOCOL_INVALID": {
+      "title": "未收到可信的执行结果",
+      "body": "Switch 无法确认操作完成。窗口会保持打开，以便检查当前状态。",
+      "action": "请刷新状态，查看技术详情后再试。"
+    },
+    "ENTRY_MODULE_KIND_UNKNOWN": {
+      "title": "不支持此启动文件",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "EXPORT_PATH_INVALID": {
+      "title": "请选择其他 ZIP 保存位置",
+      "body": "ZIP 需要保存在 DSH 和 Switch 存储目录以外。",
+      "action": "请在文档目录中选择新的 ZIP 文件。"
+    },
+    "EXTENSION_INPUT_CHANGED": {
+      "title": "已安装的扩展发生变化",
+      "body": "保存的镜像与当前安装或输入不再匹配，使用前需要重新验证。",
+      "action": "请在工具中检查当前安装，再准备新的镜像。"
+    },
+    "EXTENSION_NOT_FOUND": {
+      "title": "未找到兼容扩展",
+      "body": "选定配置中未检测到受支持的本地扩展。官方文件无需扩展。",
+      "action": "请检查选定的安装，或使用官方 DSH。"
+    },
+    "EXTRA_ASAR_OFF_PRESENT": {
+      "title": "发现额外的归档",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "GATE_ASAR_CONFLICT": {
+      "title": "检测到两套应用布局",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "HANDOFF_ACTIVE": {
+      "title": "另一工具正在处理 DSH",
+      "body": "安装可能仍由另一操作占用。Switch 会先等待独占访问，再更改文件。",
+      "action": "请等待另一操作结束，再刷新状态。"
+    },
+    "HOST_CHANGED": {
+      "title": "DSH 安装文件发生变化",
+      "body": "保存的镜像与当前安装或输入不再匹配，使用前需要重新验证。",
+      "action": "请在工具中检查当前安装，再准备新的镜像。"
+    },
+    "HOST_FUSE_BLOCKED": {
+      "title": "此宿主无法加载补丁镜像",
+      "body": "在此安装上无法安全准备补丁模式。仍可检查官方模式并使用恢复功能。",
+      "action": "请使用官方 DSH 或紧急恢复，并保留现有的配置文件。"
+    },
+    "IMAGE_DIRTY": {
+      "title": "镜像未通过验证",
+      "body": "保存的镜像与当前安装或输入不再匹配，使用前需要重新验证。",
+      "action": "请在工具中检查当前安装，再准备新的镜像。"
+    },
+    "INSTALL_MISSING": {
+      "title": "找不到 DSH 安装",
+      "body": "Switch 需要可读取的配置和一个有效的 DSH 安装，才能执行操作。",
+      "action": "请在设置中选择已安装的 DSH 可执行文件。如果文件缺失，请使用 DSH 官方安装程序。"
+    },
+    "INSTALL_SELECTION_REQUIRED": {
+      "title": "请选择 DSH 安装",
+      "body": "Switch 需要可读取的配置和一个有效的 DSH 安装，才能执行操作。",
+      "action": "请在设置中选择已安装的 DSH 可执行文件。如果文件缺失，请使用 DSH 官方安装程序。"
+    },
+    "INTENT_RETRY": {
+      "title": "暂时无法读取操作记录",
+      "body": "安装可能仍由另一操作占用。Switch 会先等待独占访问，再更改文件。",
+      "action": "请等待另一操作结束，再刷新状态。"
+    },
+    "INTENT_REVIEW": {
+      "title": "中断的操作需要检查",
+      "body": "现有记录无法确定可靠的恢复点。完成恢复可能需要已保存的副本。",
+      "action": "请保留恢复文件，并在启动前按照离线恢复指南检查安装。"
+    },
+    "INVALID_ACTION": {
+      "title": "无法执行此请求",
+      "body": "此请求无法执行所选更改，仍可继续检查安装。",
+      "action": "请返回主窗口，选择可用操作。"
+    },
+    "JOURNAL_INVALID": {
+      "title": "恢复记录不匹配",
+      "body": "现有记录无法确定可靠的恢复点。完成恢复可能需要已保存的副本。",
+      "action": "请保留恢复文件，并在启动前按照离线恢复指南检查安装。"
+    },
+    "KEEP_NOT_READY": {
+      "title": "当前模式尚未就绪",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "LAUNCHED_VERIFIED": {
+      "title": "补丁版 DSH 已启动",
+      "body": "DSH 已返回匹配的启动回执，且进程持续运行。",
+      "action": "请在 DSH 中继续。"
+    },
+    "LOCK_BUSY": {
+      "title": "另一个操作正在进行",
+      "body": "安装可能仍由另一操作占用。Switch 会先等待独占访问，再更改文件。",
+      "action": "请等待另一操作结束，再刷新状态。"
+    },
+    "MANAGED_EXTENSION_CONFLICT": {
+      "title": "多个扩展符合条件",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "NEEDS_USER_REVIEW": {
+      "title": "请检查恢复后的安装",
+      "body": "上次启动未按请求完成。再次打开 DSH 前，请核对当前模式。",
+      "action": "请查看工具中的核验清单，待安装就绪后再启动官方 DSH。"
+    },
+    "OFFICIAL_LAUNCH_FAILED": {
+      "title": "官方 DSH 未打开",
+      "body": "上次启动未按请求完成。再次打开 DSH 前，请核对当前模式。",
+      "action": "请查看工具中的核验清单，待安装就绪后再启动官方 DSH。"
+    },
+    "OFFICIAL_LAYOUT_INVALID": {
+      "title": "官方模式尚未就绪",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "OTHER_PROFILE_EXTENSION_ACTIVE": {
+      "title": "其他配置仍在使用该扩展",
+      "body": "其他配置仍启用了扩展。本次操作仅处理选定的配置。",
+      "action": "请在使用列出的其他配置前分别检查。"
+    },
+    "PATCH_HARD_FAILURE": {
+      "title": "扩展的一项修改未能应用",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "PATCH_HIT_RATE_LOW": {
+      "title": "匹配的修改项过少",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "PATCH_REPORT_INVALID": {
+      "title": "扩展报告不一致",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "PATCHED_LAYOUT_INVALID": {
+      "title": "补丁模式尚未就绪",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "PLUGIN_LOAD_FAILED": {
+      "title": "扩展无法加载",
+      "body": "临时副本未通过准备检查。Switch 只会启用经过验证的镜像。",
+      "action": "请在工具中查看扩展兼容性，或返回官方模式。"
+    },
+    "PROFILE_BACKUP_TOO_LARGE": {
+      "title": "配置文件超过备份大小限制",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "PROFILE_CONCURRENT_MODIFICATION": {
+      "title": "操作期间配置发生变化",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "PROFILE_NOT_OFF": {
+      "title": "尚未确认扩展已停用",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "PROFILE_NOT_ON": {
+      "title": "尚未确认扩展已启用",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "PROFILE_UNKNOWN": {
+      "title": "无法验证配置",
+      "body": "Switch 无法确认能安全地更改选定配置，启动前需要再次核验。",
+      "action": "请关闭其他配置编辑器，保留配置副本，并查看工具中的核验清单。"
+    },
+    "PROVENANCE_CONFIRMATION_REQUIRED": {
+      "title": "请确认这份本地副本",
+      "body": "现有证据只表明该归档与本地记录相符，尚未与官方发布版本核验。",
+      "action": "只有在认得此副本并独立核对过其指纹时才确认。"
+    },
+    "PROVENANCE_UNREADABLE": {
+      "title": "无法读取来源记录",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "PROVENANCE_UNVERIFIED": {
+      "title": "归档来源尚未核实",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "PUBLISH_RECOVERY_AMBIGUOUS": {
+      "title": "有多份保存的镜像需要检查",
+      "body": "现有记录无法确定可靠的恢复点。完成恢复可能需要已保存的副本。",
+      "action": "请保留恢复文件，并在启动前按照离线恢复指南检查安装。"
+    },
+    "READ_ONLY_ACTION": {
+      "title": "此检查为只读操作",
+      "body": "此请求无法执行所选更改，仍可继续检查安装。",
+      "action": "请返回主窗口，选择可用操作。"
+    },
+    "ROLLBACK_PROCESS_BUSY": {
+      "title": "恢复操作正在等待 DSH 退出",
+      "body": "DSH 仍在运行，或 Windows 无法确认它已退出。文件移动需要等待。",
+      "action": "请保存工作并正常退出 DSH，待状态显示已退出后再试。"
+    },
+    "STATE_ROOT_UNAVAILABLE": {
+      "title": "本地存储不可用",
+      "body": "当前存储条件不足以安全完成操作。Switch 会在执行不安全的移动前停止。",
+      "action": "请检查可用磁盘空间、权限和安装路径，并保留所有恢复副本。"
+    },
+    "STATE_ROOT_UNC_FALLBACK": {
+      "title": "已使用备用本地存储",
+      "body": "常用存储位置位于网络共享上，Switch 已使用单独的本地目录。",
+      "action": "请保留此目录及其中的恢复记录。"
+    },
+    "TAMPERED": {
+      "title": "镜像存在意外修改",
+      "body": "当前镜像的文件与记录不符，需要检查后才能信任此副本。",
+      "action": "请在工具中导出诊断，然后使用紧急恢复返回官方模式。"
+    },
+    "TX_OWNER_LOST": {
+      "title": "操作已失去独占权",
+      "body": "安装可能仍由另一操作占用。Switch 会先等待独占访问，再更改文件。",
+      "action": "请等待另一操作结束，再刷新状态。"
+    },
+    "UNPACKED_MISMATCH": {
+      "title": "配套文件不匹配",
+      "body": "现有文件不足以确认可信的原件。Switch 不会猜测并替换归档。",
+      "action": "请保留所有副本，使用 DSH 官方安装程序核实安装后再试。"
+    },
+    "UNSAFE_PATH": {
+      "title": "无法安全使用该位置",
+      "body": "当前存储条件不足以安全完成操作。Switch 会在执行不安全的移动前停止。",
+      "action": "请检查可用磁盘空间、权限和安装路径，并保留所有恢复副本。"
+    },
+    "UNVERIFIED_RUNNING": {
+      "title": "DSH 已打开，但启动未获确认",
+      "body": "Switch 未能核实本次启动，已保留正在运行的会话。",
+      "action": "请保存工作，正常退出 DSH 后重试启动。"
+    },
+    "UPDATE_CHANNEL_CONFLICT": {
+      "title": "更新配置不匹配",
+      "body": "磁盘上的文件尚未组成可验证的启动布局。Switch 需要确认安装一致后才能启动。",
+      "action": "请退出 DSH 并使用紧急恢复。若提示需要检查，请保留所有副本。"
+    },
+    "USER_AREA_BLOCKED": {
+      "title": "此配置需要保护",
+      "body": "在此安装上无法安全准备补丁模式。仍可检查官方模式并使用恢复功能。",
+      "action": "请使用官方 DSH 或紧急恢复，并保留现有的配置文件。"
+    },
+    "USER_AREA_NOTICE": {
+      "title": "检测到个人设置",
+      "body": "配置检查发现了个人设置。此提示无需更改相关文件。",
+      "action": "请保留设置，如有需要可查看技术详情。"
+    },
+    "USER_AREA_UNVERIFIED": {
+      "title": "无法确认配置保护状态",
+      "body": "在此安装上无法安全准备补丁模式。仍可检查官方模式并使用恢复功能。",
+      "action": "请使用官方 DSH 或紧急恢复，并保留现有的配置文件。"
+    },
+    "VAULT_RENAME_FAILED": {
+      "title": "无法安全移动文件",
+      "body": "当前存储条件不足以安全完成操作。Switch 会在执行不安全的移动前停止。",
+      "action": "请检查可用磁盘空间、权限和安装路径，并保留所有恢复副本。"
+    },
+    "VERIFICATION_INCOMPLETE": {
+      "title": "部分检查需要关注",
+      "body": "一项或多项检查未通过或证据不足，Switch 尚未确认此模式就绪。",
+      "action": "请在启动前查看工具中的各项结果。"
+    },
+    "WRITE_INCOMPLETE": {
+      "title": "文件未能完整保存",
+      "body": "Switch 无法确认操作完成。窗口会保持打开，以便检查当前状态。",
+      "action": "请刷新状态，查看技术详情后再试。"
+    }
+  },
+  "shell": {
+    "updateFailed": {
+      "title": "无法检查更新",
+      "body": "Switch 无法读取发布源。此次检查未更改安装。",
+      "action": "请检查网络连接后重试。"
+    }
+  }
+}
