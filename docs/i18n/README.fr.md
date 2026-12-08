@@ -27,9 +27,7 @@
   <br />
 
   <p>
-    <img src="../assets/screenshot-home.png" alt="Écran d'accueil DSH Switch" width="360" />
-    &nbsp;&nbsp;
-    <img src="../assets/screenshot-tools.png" alt="Outils et liste de vérification DSH Switch" width="360" />
+    <img src="../assets/screenshot-home.png" alt="Écran d'accueil DSH Switch" width="440" />
   </p>
 </div>
 
@@ -85,6 +83,14 @@ Le problème est qu'**un patch appliqué directement dans le dossier d'installat
   Exporte un fichier ZIP expurgé (aucune conversation, aucun fichier personnel ni chemin privé) pour faciliter le dépannage.
 - **5 langues natives et désinstallation sûre**  
   Interface, messages d'erreur, installateur NSIS et guide hors ligne en **English, 简体中文, Français, Русский et Español**. Le désinstalleur vérifie DSH et restaure le mode officiel si nécessaire avant de supprimer uniquement les fichiers de Switch.
+
+<details>
+<summary><strong>Aperçu : vue Outils (vérification en 8 points, stockage et compatibilité)</strong></summary>
+<br />
+<p align="center">
+  <img src="../assets/screenshot-tools.png" alt="Outils et liste de vérification DSH Switch" width="420" />
+</p>
+</details>
 
 ---
 

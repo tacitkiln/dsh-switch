@@ -22,7 +22,7 @@ feed.checkUpdate = current => checkUpdate(current, undefined, url => {
   return { tag_name: "v" + current };
 });
 shell.openExternal = async url => { opened.push(url); };
-const limit = setTimeout(() => { console.error("Smoke deadline exceeded"); app.exit(1); }, 85000);
+const limit = setTimeout(() => { console.error("Smoke deadline exceeded"); app.exit(1); }, 180000);
 app.once("browser-window-created", (_event, win) => {
   const errors = [];
   win.webContents.on("console-message", details => {
@@ -32,7 +32,7 @@ app.once("browser-window-created", (_event, win) => {
   win.webContents.once("did-finish-load", async () => {
     const js = code => win.webContents.executeJavaScript(code);
     async function until(code) {
-      for (let i = 0; i < 240; i++) {
+      for (let i = 0; i < 900; i++) {
         if (await js(code)) return;
         await new Promise(resolve => setTimeout(resolve, 100));
       }

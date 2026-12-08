@@ -27,9 +27,7 @@
   <br />
 
   <p>
-    <img src="./docs/assets/screenshot-home.png" alt="DSH Switch Home view" width="360" />
-    &nbsp;&nbsp;
-    <img src="./docs/assets/screenshot-tools.png" alt="DSH Switch Tools and verification checklist" width="360" />
+    <img src="./docs/assets/screenshot-home.png" alt="DSH Switch Home view" width="440" />
   </p>
 </div>
 
@@ -85,6 +83,14 @@ The problem is that **patching a DSH installation directly is usually all-or-not
   Export a redacted status bundle for troubleshooting or bug reports — contains no conversations, personal files, or private paths.
 - **5 built-in languages & safe uninstall**  
   The app UI, error catalog, NSIS setup wizard, and offline recovery guide natively support **English, 简体中文, Français, Русский, and Español**. Uninstalling checks DSH first, restores Official mode when needed, and removes only Switch's own files.
+
+<details>
+<summary><strong>Preview: Tools view (8-point verification checklist, storage &amp; compatibility)</strong></summary>
+<br />
+<p align="center">
+  <img src="./docs/assets/screenshot-tools.png" alt="DSH Switch Tools and verification checklist" width="420" />
+</p>
+</details>
 
 ---
 

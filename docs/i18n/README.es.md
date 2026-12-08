@@ -27,9 +27,7 @@
   <br />
 
   <p>
-    <img src="../assets/screenshot-home.png" alt="Pantalla principal de DSH Switch" width="360" />
-    &nbsp;&nbsp;
-    <img src="../assets/screenshot-tools.png" alt="Herramientas y verificación de DSH Switch" width="360" />
+    <img src="../assets/screenshot-home.png" alt="Pantalla principal de DSH Switch" width="440" />
   </p>
 </div>
 
@@ -85,6 +83,14 @@ El problema es que **parchear la instalación directamente suele ser todo o nada
   Genera un ZIP redactado para depuración (sin conversaciones, archivos personales ni rutas privadas).
 - **5 idiomas integrados y desinstalación segura**  
   Interfaz, mensajes de error, instalador NSIS y guía sin conexión en **English, 简体中文, Français, Русский y Español**. El desinstalador comprueba DSH y restaura el modo oficial si es necesario antes de eliminar únicamente los archivos de Switch.
+
+<details>
+<summary><strong>Vista previa: pestaña Herramientas (8 comprobaciones, almacenamiento y compatibilidad)</strong></summary>
+<br />
+<p align="center">
+  <img src="../assets/screenshot-tools.png" alt="Herramientas y verificación de DSH Switch" width="420" />
+</p>
+</details>
 
 ---
 

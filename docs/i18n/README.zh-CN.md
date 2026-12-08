@@ -27,9 +27,7 @@
   <br />
 
   <p>
-    <img src="../assets/screenshot-home.png" alt="DSH Switch 主界面" width="360" />
-    &nbsp;&nbsp;
-    <img src="../assets/screenshot-tools.png" alt="DSH Switch 工具与状态检查" width="360" />
+    <img src="../assets/screenshot-home.png" alt="DSH Switch 主界面" width="440" />
   </p>
 </div>
 
@@ -85,6 +83,14 @@
   遇到问题需要求助时，可一键导出诊断 ZIP。仅包含脱敏后的状态摘要，不包含你的对话记录、个人文件或隐私路径。
 - **原生 5 语支持 & 安全卸载**  
   界面、错误提示、NSIS 安装向导及离线恢复指南均原生支持 **简体中文 / English / Français / Русский / Español**。卸载 Switch 前会自动检查并优先把 DSH 恢复至官方模式，且只移除 Switch 自身文件。
+
+<details>
+<summary><strong>点击预览：「工具」页完整界面（8 项安装核验、存储管理与扩展兼容性）</strong></summary>
+<br />
+<p align="center">
+  <img src="../assets/screenshot-tools.png" alt="DSH Switch 工具与状态检查" width="420" />
+</p>
+</details>
 
 ---
 

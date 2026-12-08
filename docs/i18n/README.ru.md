@@ -27,9 +27,7 @@
   <br />
 
   <p>
-    <img src="../assets/screenshot-home.png" alt="Главный экран DSH Switch" width="360" />
-    &nbsp;&nbsp;
-    <img src="../assets/screenshot-tools.png" alt="Инструменты и проверки DSH Switch" width="360" />
+    <img src="../assets/screenshot-home.png" alt="Главный экран DSH Switch" width="440" />
   </p>
 </div>
 
@@ -85,6 +83,14 @@
   Экспорт сводки состояния без переписок, личных файлов и приватных путей.
 - **5 языков и безопасное удаление**  
   Интерфейс, тексты ошибок, установщик NSIS и офлайн-инструкция поддерживают **English, 简体中文, Français, Русский, Español**. Деинсталлятор при необходимости сначала восстанавливает официальный режим DSH и удаляет только файлы Switch.
+
+<details>
+<summary><strong>Просмотр: вкладка «Инструменты» (8 проверок, хранилище и совместимость)</strong></summary>
+<br />
+<p align="center">
+  <img src="../assets/screenshot-tools.png" alt="Инструменты и проверки DSH Switch" width="420" />
+</p>
+</details>
 
 ---
 
