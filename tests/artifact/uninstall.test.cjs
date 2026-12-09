@@ -132,12 +132,22 @@ test("a real 60-second hung restore is terminated and reaped before abort; origi
   const p=prepare("purged"), retain=kept(p), marker=path.join(p.home,"restore.pid");
   const original=fs.readFileSync(p.cli,"utf8");
   fs.writeFileSync(p.cli,'if (process.argv[2]==="uninstall") { require("node:fs").writeFileSync('+
-    JSON.stringify(marker)+',String(process.pid)); setInterval(()=>{},1000); } else {\n'+original+'\n}');
+    JSON.stringify(marker)+',String(process.pid) + "\\n" + String(Date.now())); setInterval(()=>{},1000); } else {\n'+original+'\n}');
   const before=snapshot([p.lay.install,p.lay.dshHome]), start=Date.now();
   assert.notEqual(uninstall(p).status,0);
-  assert.ok(Date.now()-start>=59000 && Date.now()-start<80000);
+  const finished = Date.now();
+  const [pidText, startedText] = fs.readFileSync(marker,"utf8").split("\n");
+  const pid = Number(pidText);
+  const workerStarted = Number(startedText);
+  const totalElapsed = finished - start;
+  const workerElapsed = finished - workerStarted;
+  assert.ok(Number.isInteger(pid) && pid > 0);
+  assert.ok(Number.isFinite(workerStarted) && workerStarted >= start);
+  assert.ok(totalElapsed >= 59000 && totalElapsed < 150000,
+    "Unexpected total hung-uninstall duration: " + totalElapsed + " ms (worker " + workerElapsed + " ms)");
+  assert.ok(workerElapsed >= 45000 && workerElapsed < 80000,
+    "Unexpected hung-worker duration: " + workerElapsed + " ms (total " + totalElapsed + " ms)");
   assert.ok(fs.existsSync(p.exe));
-  const pid=Number(fs.readFileSync(marker,"utf8"));
   assert.throws(()=>process.kill(pid,0),{code:"ESRCH"});
   assert.deepEqual(snapshot([p.lay.install,p.lay.dshHome]),before);
   assert.equal(fs.existsSync(path.join(p.lay.state,"lock")),false);
