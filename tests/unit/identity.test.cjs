@@ -33,4 +33,22 @@ test("digest changes invalidate a prior confirmed legacy backup binding",async()
   fs.renameSync(lay.asar,bak);fs.appendFileSync(lay.exe,"new host");
   await assert.rejects(call("rescue"),{code:"PROVENANCE_CONFIRMATION_REQUIRED"});
 });
-
+test("input identity covers copied patch and dependency code with four stable fields",async()=>{
+  const {ext,lay,call}=fixture("community");
+  const nested=path.join(ext,"lib","tests"), ignored=path.join(ext,"tests");
+  for (const dir of [nested,ignored]) { fs.mkdirSync(dir); fs.writeFileSync(path.join(dir,"data"),"v1"); }
+  const {extensionInputs}=require("../../src/engine/build/build.cjs");
+  const stage=path.join(lay.stateRoot,"copy"), pkg=json(path.join(ext,"package.json"));
+  extensionInputs({...pkg,dir:ext},lay.profileDir,stage);
+  assert.equal(fs.readFileSync(path.join(stage,"lib/tests/data"),"utf8"),"v1");
+  assert.equal(fs.existsSync(path.join(stage,"tests")),false);
+  await call("adopt",{mode:"patched"});
+  const manifest=json(lay.gateManifest);
+  for (const file of [path.join(ext,"lib/patches/index.mjs"),path.join(lay.profileDir,"node_modules/fixture-title/title.mjs")]) {
+    const raw=fs.readFileSync(file); fs.appendFileSync(file,"\n// changed");
+    const result=matchInputs(manifest,lay);
+    assert.deepEqual(result.fields,{package:true,version:true,core_sha256:true,deps_digest:false});
+    assert.equal(result.indeterminate,false);
+    fs.writeFileSync(file,raw);
+  }
+});

@@ -70,9 +70,18 @@ Var langTag
   SetOutPath "$PLUGINSDIR"
   File "$%DSH_PACKAGE_SESSION%\Gate.exe"
   File "${PROJECT_DIR}\installer\offline-recovery\RECOVERY.*.txt"
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\Gate.exe" install-tree "$INSTDIR"' $0
+  IfErrors unsafeTree
+  StrCmp $0 0 safeTree
+  unsafeTree:
+    SetErrorLevel 25
+    Quit
+  safeTree:
   StrCpy $initial "UNRECOVERABLE_BINARY_MISSING"
   IfFileExists "$INSTDIR\DSH Switch.exe" 0 checked
   IfFileExists "$INSTDIR\resources\engine\cli.cjs" 0 checked
+  IfFileExists "$INSTDIR\resources\engine\win-helper.exe" 0 checked
   nsExec::ExecToStack '"$PLUGINSDIR\Gate.exe" check'
   Pop $0
   Pop $initial

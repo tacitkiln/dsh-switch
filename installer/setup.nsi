@@ -31,10 +31,19 @@ Section Install
   ExecWait '"$PLUGINSDIR\Gate.exe" install-tree "$INSTDIR"' $0
   IfErrors installFailed
   StrCmp $0 0 0 installFailed
+  SetCompress off
+  ClearErrors
+  File "/oname=$PLUGINSDIR\app.zip" "${APP_64}"
+  IfErrors installFailed
+  ExecWait '"$PLUGINSDIR\Gate.exe" preflight-install "$INSTDIR" "$PLUGINSDIR\app.zip"' $0
+  IfErrors installFailed
+  StrCmp $0 0 0 installFailed
+  StrCpy $R9 0
   IfFileExists "$INSTDIR\${Uninstaller}" upgrade
   IfFileExists "$INSTDIR\*.*" installFailed
   Goto extract
   upgrade:
+    StrCpy $R9 1
     SetOutPath "$PLUGINSDIR"
     CopyFiles /SILENT "$INSTDIR\${Uninstaller}" "$PLUGINSDIR\previous.exe"
     ExecWait '"$PLUGINSDIR\previous.exe" /S --updated _?=$INSTDIR' $0
@@ -42,11 +51,9 @@ Section Install
     StrCmp $0 0 0 installFailed
   extract:
     SetOutPath "$INSTDIR"
-    SetCompress off
-    File "/oname=$PLUGINSDIR\app.zip" "${APP_64}"
     nsisunz::Unzip "$PLUGINSDIR\app.zip" "$INSTDIR"
     Pop $0
-    StrCmp $0 "success" 0 installFailed
+    StrCmp $0 "success" 0 extractFailed
     ClearErrors
     WriteUninstaller "$INSTDIR\${Uninstaller}"
     File "/oname=Uninstall DSH Switch.ps1" "${PROJECT_DIR}\installer\Uninstall.ps1"
@@ -62,8 +69,17 @@ Section Install
     WriteRegStr HKCU "${UninstallKey}" UninstallString '$1'
     WriteRegStr HKCU "${UninstallKey}" QuietUninstallString '$1 /S'
     WriteRegDWORD HKCU "${UninstallKey}" Language $LANGUAGE
-    IfErrors installFailed
+    IfErrors extractFailed
     Goto installed
+  extractFailed:
+    StrCmp $R9 1 installFailed
+    SetOutPath "$TEMP"
+    !include "$%DSH_PACKAGE_SESSION%\remove.nsh"
+    Delete "$INSTDIR\${Uninstaller}"
+    Delete "$INSTDIR\Uninstall DSH Switch.ps1"
+    RMDir "$INSTDIR\resources"
+    RMDir "$INSTDIR"
+  removalFailed:
   installFailed:
     MessageBox MB_ICONSTOP|MB_OK "$(dsh_setupFailed)" /SD IDOK
     SetErrorLevel 31

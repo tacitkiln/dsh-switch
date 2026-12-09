@@ -8,7 +8,7 @@ module.exports = {
   electronLanguages:["en-US","zh-CN","fr","ru","es-ES"],
   directories:{ output:path.join(process.env.DSH_PACKAGE_SESSION,"out"), buildResources:"assets/icons" },
   files:["package.json","src/**/*","locales/*.json","assets/icons/icon.ico"],
-  extraResources:[{ from:"src/engine", to:"engine" }, { from:"locales", to:"locales" }],
+  extraResources:[{ from:process.env.DSH_PACKAGE_SESSION, to:"engine", filter:["win-helper.exe"] }, { from:"src/engine", to:"engine" }, { from:"locales", to:"locales" }],
   extraFiles:[recovery],
   win:{ icon:"assets/icons/icon.ico", signExecutable:false, target:["nsis","zip"],
     artifactName:"DSH-Switch-${version}-win-${arch}-portable.${ext}" },
@@ -21,6 +21,8 @@ module.exports = {
     artifactName:"DSH-Switch-Setup-${version}-win-${arch}.${ext}"
   },
   afterPack({ appOutDir }) {
+    fs.copyFileSync(path.join(process.env.DSH_PACKAGE_SESSION,"helper-locator.cjs"),
+      path.join(appOutDir,"resources/engine/core/helper-locator.cjs"));
     // Remove only shipped files. Unknown files in the install directory survive.
     const lines = [];
     function visit(dir) {

@@ -16,6 +16,7 @@ function readRelease(url) {
   return new Promise((resolve, reject) => {
     if (url.origin !== "https://api.github.com" || url.username || url.password) return reject(new Error("Invalid feed"));
     const req = https.get(url, { headers: { Accept: "application/vnd.github+json", "User-Agent": "DSH-Switch" } }, res => {
+      res.on("error", reject);
       if (res.statusCode !== 200) {
         res.resume();
         if (res.statusCode === 404) resolve(null);
@@ -24,7 +25,6 @@ function readRelease(url) {
       }
       const chunks = [];
       let size = 0;
-      res.on("error", reject);
       res.on("data", chunk => {
         size += chunk.length;
         if (size > 1024 * 1024) req.destroy(new Error("Release response too large"));
@@ -47,7 +47,7 @@ async function checkUpdate(current, slug = repositories.release, transport = rea
   if (slug === null) return { status: "unconfigured" };
   if (!validRepo(slug)) throw new Error("Invalid repository");
   const row = await transport(new URL("https://api.github.com/repos/" + slug + "/releases/latest"));
-  if (row === null || row.draft || row.prerelease) return { status: "noRelease" };
+  if (row === null || row.draft === true || row.prerelease === true) return { status: "noRelease" };
   const a = parts(current), b = parts(row.tag_name);
   const delta = b.map((n, i) => n - a[i]).find(n => n !== 0) ?? 0;
   return { status: delta > 0 ? "available" : "current", version: b.join(".") };

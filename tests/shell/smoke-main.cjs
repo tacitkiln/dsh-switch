@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const { app, dialog, shell } = require("electron");
-const feed = require("../../src/main/update-check.cjs");
+const appRoot = path.join(process.env.DSH_SWITCH_TEST_ROOT,"app");
+const feed = require(path.join(appRoot,"src/main/update-check.cjs"));
 const root = process.env.DSH_SWITCH_TEST_ROOT;
 if (!root || path.dirname(process.env.LOCALAPPDATA) !== root) throw new Error("Isolated profile required");
 const stateRoot = path.join(process.env.LOCALAPPDATA, "DSH Switch");
@@ -22,7 +23,7 @@ feed.checkUpdate = current => checkUpdate(current, undefined, url => {
   return { tag_name: "v" + current };
 });
 shell.openExternal = async url => { opened.push(url); };
-const limit = setTimeout(() => { console.error("Smoke deadline exceeded"); app.exit(1); }, 180000);
+const limit = setTimeout(() => { console.error("Smoke deadline exceeded"); app.exit(1); }, 150000);
 app.once("browser-window-created", (_event, win) => {
   const errors = [];
   win.webContents.on("console-message", details => {
@@ -32,7 +33,8 @@ app.once("browser-window-created", (_event, win) => {
   win.webContents.once("did-finish-load", async () => {
     const js = code => win.webContents.executeJavaScript(code);
     async function until(code) {
-      for (let i = 0; i < 900; i++) {
+      const deadline = performance.now()+60000;
+      while (performance.now()<deadline) {
         if (await js(code)) return;
         await new Promise(resolve => setTimeout(resolve, 100));
       }
@@ -142,4 +144,4 @@ app.once("browser-window-created", (_event, win) => {
     } catch (error) { console.error(error); app.exit(1); }
   });
 });
-require(path.resolve(__dirname, "../..", require("../../package.json").main));
+require(path.join(appRoot,require("../../package.json").main));

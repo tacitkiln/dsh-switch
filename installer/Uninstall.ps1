@@ -8,7 +8,13 @@ try {
     $workerArgs = @($args) + @('_?=' + $PSScriptRoot)
     $worker = Start-Process -FilePath $workerPath -ArgumentList ($workerArgs -join ' ') -WorkingDirectory ([IO.Path]::GetTempPath()) -PassThru
     $worker.WaitForExit()
-    exit $worker.ExitCode
+    $exitCode = $worker.ExitCode
 } finally {
-    [IO.File]::Delete($workerPath)
+    if ($worker) { try { $worker.Dispose() } catch {} }
+    for ($attempt = 0; $attempt -lt 5; $attempt++) {
+        try { [IO.File]::Delete($workerPath); break } catch {
+            if ($attempt -lt 4) { Start-Sleep -Milliseconds 100 }
+        }
+    }
 }
+exit $exitCode

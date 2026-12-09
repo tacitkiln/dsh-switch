@@ -13,3 +13,20 @@ test("packaged start launches a Windows GUI executable with explicit DSH_HOME an
   await waitFor(()=>fs.existsSync(record) && fs.readFileSync(record,"utf8").includes(p.cfg.dshHome));
   assert.deepEqual(fs.readFileSync(record,"utf8").trimEnd().split(/\r?\n/),["absent","absent",p.cfg.dshHome]);
 });
+test("the packaged engine uses its own helper and reports an inconclusive snapshot when it is missing",async()=>{
+  const p=profile();
+  const {install}=require("./artifacts.cjs");
+  install(p);
+  fs.copyFileSync(compile(p,"FixtureHost","MockHost.cs","winexe"),p.lay.exe);
+  const env={DSH_SWITCH_PROCESS_QUERY:path.join(p.home,"missing-helper.exe")};
+  const status=()=>engine(p,p.dir,"status",["--read-only"],env);
+  const child=require("node:child_process").spawn(p.lay.exe,[],{env:{...p.env,DSHS_WAIT:"1"},windowsHide:true});
+  const {once}=require("node:events");
+  const exit=once(child,"exit");
+  await once(child,"spawn");
+  try { assert.deepEqual(status().running,[child.pid]); }
+  finally { if (child.exitCode===null && child.signalCode===null) { child.kill(); await exit; } }
+  assert.deepEqual(status().running,[]);
+  fs.unlinkSync(path.join(p.dir,"resources/engine/win-helper.exe"));
+  assert.equal(status().running,null);
+});

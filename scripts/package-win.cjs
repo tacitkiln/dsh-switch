@@ -25,6 +25,7 @@ function run(exe, args) {
   if (p.error) throw p.error;
   if (p.status !== 0) throw Error(path.basename(exe) + " failed: " + p.status);
 }
+let preserveSession = false;
 function publish() {
   const version = require("../package.json").version;
   const names = ["win-unpacked", "DSH-Switch-Setup-" + version + "-win-x64.exe",
@@ -32,29 +33,41 @@ function publish() {
   const dist = path.join(root,"dist");
   fs.mkdirSync(dist,{recursive:true});
   if (fs.realpathSync(dist) !== dist) throw Error("Invalid artifact destination");
-  const swapped = [], saved = [];
+  const changes = [];
   const rollback = path.join(session,"previous");
   fs.mkdirSync(rollback);
   for (const name of names) fs.statSync(path.join(session,"out",name));
   try {
     for (const name of names) {
       const target = path.join(dist,name);
+      const change = {name, saved:false, swapped:false};
+      changes.push(change);
       if (fs.existsSync(target)) {
         if (fs.realpathSync(target) !== target) throw Error("Linked artifact destination");
         fs.renameSync(target,path.join(rollback,name));
-        saved.push(name);
+        change.saved = true;
       }
       fs.renameSync(path.join(session,"out",name),target);
-      swapped.push(name);
+      change.swapped = true;
     }
   } catch (error) {
-    for (const name of swapped.reverse()) fs.renameSync(path.join(dist,name),path.join(session,"out",name));
-    for (const name of saved) fs.renameSync(path.join(rollback,name),path.join(dist,name));
+    for (const {name,swapped,saved} of changes.reverse()) {
+      try {
+        if (swapped) fs.renameSync(path.join(dist,name),path.join(session,"out",name));
+        if (saved) fs.renameSync(path.join(rollback,name),path.join(dist,name));
+      } catch { preserveSession = true; }
+    }
+    if (preserveSession) console.error("Incomplete rollback. Backups retained in " + path.basename(session) + "/previous.");
     throw error;
   }
 }
 try {
-  run(compiler, ["/nologo", "/target:exe", "/platform:x64", "/optimize+",
+  require("./build-native.cjs").compileHelper(path.join(session,"win-helper.exe"),env);
+  fs.writeFileSync(path.join(session,"helper-locator.cjs"),[
+    '"use strict";', 'const path = require("node:path");',
+    'module.exports = { packaged: true, helperPath: () => path.resolve(__dirname, "../win-helper.exe") };', ""
+  ].join("\n"));
+  run(compiler, ["/debug-", "/nologo", "/target:exe", "/platform:x64", "/optimize+",
     "/reference:System.Web.Extensions.dll", "/reference:System.Runtime.Serialization.dll",
     "/out:" + path.join(session, "Gate.exe"), path.join(root,"installer","Gate.cs")]);
   const translations = [];
@@ -71,5 +84,5 @@ try {
   publish();
 } finally {
   if (path.dirname(fs.realpathSync(session)) !== scratch) throw Error("Unexpected build cleanup target");
-  fs.rmSync(session, { recursive: true, force: true });
+  if (!preserveSession) fs.rmSync(session, { recursive: true, force: true });
 }

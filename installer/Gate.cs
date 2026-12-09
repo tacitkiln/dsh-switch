@@ -42,7 +42,8 @@ internal static class Gate {
     }
     static bool Missing() {
         return !File.Exists(Path.Combine(Install,"DSH Switch.exe")) ||
-            !File.Exists(Path.Combine(Install,@"resources\engine\cli.cjs"));
+            !File.Exists(Path.Combine(Install,@"resources\engine\cli.cjs")) ||
+            !File.Exists(Path.Combine(Install,@"resources\engine\win-helper.exe"));
     }
     static Dictionary<string,object> Result(string action, string extra) {
         string cli = Path.Combine(Install,@"resources\engine\cli.cjs");
@@ -127,6 +128,11 @@ internal static class Gate {
             if ((attr & FileAttributes.Directory) != 0) CheckInstallTree(item);
         }
     }
+    static string PlainPath(string file) {
+        if (file.StartsWith(@"\\?\UNC\",StringComparison.OrdinalIgnoreCase)) file = @"\\" + file.Substring(8);
+        else if (file.StartsWith(@"\\?\",StringComparison.Ordinal)) file = file.Substring(4);
+        return Path.GetFullPath(file);
+    }
     static int Preserve(string state, string classification, string current) {
         // Without a working engine, a matching process with an unreadable
         // executable path still blocks removal.
@@ -139,10 +145,11 @@ internal static class Gate {
         if (String.IsNullOrWhiteSpace(target)) return Busy;
         foreach (var process in Process.GetProcessesByName(target)) using (process) {
             try {
-                if (exe == null || String.Equals(Path.GetFullPath(exe),process.MainModule.FileName,
+                if (exe == null || String.Equals(PlainPath(exe),PlainPath(process.MainModule.FileName),
                     StringComparison.OrdinalIgnoreCase)) return Busy;
             } catch (InvalidOperationException) { if (!process.HasExited) return Busy; }
             catch (Win32Exception) { return Busy; }
+            catch (Exception) { return Busy; }
         }
         // Record the live on-disk layout even when the installed CLI cannot
         // run. Presence is recovery evidence, never an Official commit.
@@ -225,34 +232,46 @@ internal static class Gate {
             start.RedirectStandardInput = true;
             using (var worker = Process.Start(start)) {
                 if (!AssignProcessToJobObject(job, worker.Handle)) {
-                    worker.Kill(); worker.WaitForExit(); throw new Win32Exception();
+                    worker.Kill(); if (!worker.WaitForExit(15000)) return TimedOut;
+                    throw new Win32Exception();
                 }
                 worker.StandardInput.WriteLine("go"); worker.StandardInput.Close();
                 using (var owner = Process.GetProcessById(Int32.Parse(Env("DSHS_OWNER_PID")))) {
                     while (!worker.WaitForExit((int)Math.Max(0,Math.Min(200,60000-timer.ElapsedMilliseconds)))) {
                         if (timer.ElapsedMilliseconds < 60000 && !owner.HasExited) continue;
                         if (!TerminateJobObject(job,TimedOut)) throw new Win32Exception();
-                        worker.WaitForExit();
-                        WaitForEmptyJob(job);
+                        WaitForEmptyJob(job,15000);
                         return TimedOut;
                     }
                 }
                 // Invalid or excessive output may have left a child running.
                 if (!TerminateJobObject(job,Failed)) throw new Win32Exception();
-                WaitForEmptyJob(job);
+                if (!WaitForEmptyJob(job,15000)) return TimedOut;
                 return worker.ExitCode;
             }
         } finally { CloseHandle(job); }
     }
-    static void WaitForEmptyJob(IntPtr job) {
+    static bool WaitForEmptyJob(IntPtr job, int timeout) {
+        var timer = Stopwatch.StartNew();
         Accounting data;
         do {
             if (!QueryInformationJobObject(job,1,out data,Marshal.SizeOf(typeof(Accounting)),IntPtr.Zero)) throw new Win32Exception();
             if (data.active != 0) System.Threading.Thread.Sleep(10);
-        } while (data.active != 0);
+        } while (data.active != 0 && timer.ElapsedMilliseconds < timeout);
+        return data.active == 0;
+    }
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool GetDiskFreeSpaceExW(string dir, out ulong available, out ulong total, out ulong free);
+    static int Preflight(string dir, string archive) {
+        long size = new FileInfo(archive).Length;
+        ulong available, total, free;
+        while (dir != null && !Directory.Exists(dir)) dir = Path.GetDirectoryName(dir);
+        if (size <= 0 || dir == null || !GetDiskFreeSpaceExW(dir, out available, out total, out free)) return Failed;
+        return available >= (ulong)Math.Max(512L * 1024 * 1024, checked(size * 2)) ? 0 : Failed;
     }
     static int Main(string[] args) {
         try {
+            if (args.Length == 3 && args[0] == "preflight-install") return Preflight(args[1],args[2]);
             if (args.Length == 2 && args[0] == "install-tree") { CheckInstallTree(args[1]); return 0; }
             if (args.Length == 1) return Supervise(args[0]);
             if (args.Length != 2 || args[0] != "worker" || Console.ReadLine() != "go") return Failed;

@@ -7,12 +7,12 @@ const { validateImage } = require("./guard.cjs");
 const { matchInputs } = require("../build/build.cjs");
 
 // Each result describes observable file, profile or process evidence.
-function verification(lay,status,pids) {
+function verification(lay,status,pids,obs = {}) {
   const {proof,readiness} = status;
-  const manifest = readJsonStrict(lay.gateManifest).data;
-  const gate = !!stat(lay.gate);
+  const manifest = (obs.manifest ?? readJsonStrict(lay.gateManifest)).data;
+  const gate = obs.gate ?? !!stat(lay.gate);
   const patched = !!manifest;
-  const profile = profileStatus(lay);
+  const profile = obs.profile ?? profileStatus(lay);
   const verdict = yes => yes ? "pass" : "fail";
   const outcome = fn => {
     try { fn(); return "pass"; } catch { return "fail"; }
@@ -29,8 +29,8 @@ function verification(lay,status,pids) {
     {id:"layout",status:verdict(readiness.layoutClean && !readiness.layoutConflict)},
     {id:"provenance",status:proof.needsConfirmation ? "unknown" : verdict(trusted)},
     {id:"hostIdentity",status:patched ? verdict(sameHost(manifest.source,proof.source)) : gate ? "unknown" : "na"},
-    {id:"extensionInputs",status:patched ? verdict(matchInputs(manifest,lay).match) : gate ? "unknown" : "na"},
-    {id:"guardAndTree",status:patched ? outcome(()=>validateImage(lay.gate,manifest,true)) : gate ? "unknown" : "na"},
+    {id:"extensionInputs",status:patched ? verdict((obs.inputMatch ?? matchInputs(manifest,lay)).match) : gate ? "unknown" : "na"},
+    {id:"guardAndTree",status:patched ? (obs.gateChecked === undefined ? outcome(()=>validateImage(lay.gate,manifest,true)) : verdict(obs.gateChecked)) : gate ? "unknown" : "na"},
     {id:"profile",status:profileResult},
     {id:"updateChannel",status:channel==="pass" && !proof.updateYmlPresent ? "na" : channel},
     {id:"processVisibility",status:pids===null ? "unknown" : "pass",count:pids?.length ?? null}

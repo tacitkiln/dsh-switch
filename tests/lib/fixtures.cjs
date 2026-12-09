@@ -4,8 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { packFiles } = require("./asar-pack.cjs");
 
-function syntheticHost(extraFiles = {}) {
-  const sandbox = process.env.DSH_SWITCH_TEST_ROOT;
+function syntheticHost(extraFiles = {}, sandbox = process.env.DSH_SWITCH_TEST_ROOT) {
   if (!sandbox) throw new Error("An isolated test root is required.");
   const root = fs.mkdtempSync(path.join(sandbox, "host-"));
   const resources = path.join(root, "install", "resources");

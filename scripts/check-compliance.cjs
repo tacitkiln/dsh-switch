@@ -156,7 +156,9 @@ function run() {
     }
   }
   gate("English source and installer text", () => {
+    assert.equal(require("../src/engine/core/version.cjs"),require("../package.json").version);
     for (const name of names) {
+      if (name.startsWith("native/") && /\.cs$/i.test(name)) assert.doesNotMatch(read(name), /[^\x00-\x7f]/, name);
       if (!sourceTrees.includes(name.split("/")[0]) || !codeFile.test(name)) continue;
       if (name === "installer/offline-recovery/RECOVERY.zh-CN.txt") continue;
       assert.doesNotMatch(read(name), /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/, name);

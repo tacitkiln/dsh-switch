@@ -163,4 +163,52 @@ test("keep refuses all ambiguous layouts, interrupted switches and builds with z
     assert.equal(spawns,0,scenario);
   }
 });
-
+test("both corrupt intent backups survive the same recovery",()=>{
+  const {lay}=fixture();
+  fs.mkdirSync(lay.state,{recursive:true});
+  for (const name of ["journal","desired"]) fs.writeFileSync(lay[name],name+"!");
+  prepareIntents(lay);
+  for (const name of ["journal","desired"]) {
+    const file=fs.readdirSync(lay.state).find(file=>file.startsWith(name+".json.corrupt-"));
+    assert.equal(fs.readFileSync(path.join(lay.state,file),"utf8"),name+"!");
+  }
+});
+test("repair rejects a changed candidate and validates committed journal paths",async()=>{
+  const {lay,call}=fixture("fixed");
+  await call("use",{mode:"patched"});
+  const manifest=json(lay.gateManifest);
+  const {newJournal}=require("../../src/engine/core/state.cjs");
+  newJournal(lay,"adopt-patched",{candidate:{sha256:"0".repeat(64)}});
+  const before=fs.readFileSync(lay.journal);
+  await assert.rejects(call("repair"),{code:"HOST_CHANGED"});
+  assert.deepEqual(fs.readFileSync(lay.journal),before);
+  newJournal(lay,"adopt-patched",{substep:{committed:true,imageId:manifest.imageId,expectedFinalSha256:manifest.final_sha256}});
+  await assert.rejects(call("repair"),{code:"JOURNAL_INVALID"});
+});
+test("transient retries are bounded and cleanup preserves the primary write failure",t=>{
+  const {retryTransient,writeAtomic}=require("../../src/engine/core/atomic-fs.cjs");
+  for (const code of ["EPERM","EBUSY","ENOENT","EEXIST","EXDEV"]) {
+    let tries=0;
+    const run=()=>retryTransient(()=>{ if (++tries===1) throw Object.assign(new Error(),{code}); },{delays:[0]});
+    if (["EPERM","EBUSY"].includes(code)) { run(); assert.equal(tries,2); }
+    else { assert.throws(run,{code}); assert.equal(tries,1); }
+  }
+  const {lay}=fixture();
+  t.mock.method(fs,"renameSync",()=>{throw Object.assign(new Error(),{code:"ENOSPC"});});
+  t.mock.method(fs,"rmSync",()=>{throw Object.assign(new Error(),{code:"EIO"});});
+  assert.throws(()=>writeAtomic(lay.desired,"x"),{code:"ENOSPC"});
+});
+test("rescue quarantines corrupt boot intents without trusting a receipt filename",async()=>{
+  for (const bytes of ["{",JSON.stringify({boot_id:"../../desired",installExe:"other"})]) {
+    const {lay,call}=fixture("fixed");
+    await call("use",{mode:"patched"});
+    fs.writeFileSync(lay["boot-intent"],bytes);
+    await assert.rejects(call("rescue",{},{running:()=>null}),{code:"DSH_NOT_STOPPED"});
+    assert.equal(fs.readFileSync(lay["boot-intent"],"utf8"),bytes);
+    assert.equal((await call("rescue")).finalState,"OFFICIAL");
+    const dir=path.join(lay.vaultRoot,"quarantine");
+    const kept=fs.readdirSync(dir).find(name=>name.startsWith("boot-intent-corrupt-"));
+    assert.equal(fs.readFileSync(path.join(dir,kept),"utf8"),bytes);
+    assert.equal(fs.existsSync(lay["boot-intent"]),false);
+  }
+});

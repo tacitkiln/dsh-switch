@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
-const {fork,spawnSync}=require("node:child_process"),{once}=require("node:events");
+const {fork,spawn,spawnSync}=require("node:child_process"),{once}=require("node:events");
 const {fixture,json,save}=require("../lib/engine-fixture.cjs");
 const {acquire,assertAuthority}=require("../../src/engine/core/lock.cjs");
 const {publish}=require("../../src/engine/build/build.cjs");
@@ -65,46 +65,80 @@ test("volume identity uses stat.dev and a UNC state path chooses a hashed local 
   const unc=localStateRoot({LOCALAPPDATA:"\\\\fixture-server\\share",ProgramData:cfg.root,USERNAME:"fixture"});
   assert.equal(unc.code,"STATE_ROOT_UNC_FALLBACK");assert.match(unc.root,/[a-f0-9]{12}$/);
 });
-test("real process query quickly returns an empty array for an absent executable",()=>{
-  const absent=path.join(process.cwd(),`DSH missing.${process.pid}.exe`);
-  const start=performance.now();
-  assert.deepEqual(isDshRunning(absent),[]);
-  const elapsed=performance.now()-start;
-  assert.ok(elapsed<10000,`Absent process query took ${elapsed.toFixed(0)} ms`);
+test("real absent executable queries meet cold and warm deadlines",t=>{
+  const absent=path.join(process.cwd(),"dsh-absent-"+process.pid+".exe");
+  for (const [phase,limit] of [["cold",10000],["warm",3000]]) {
+    const start=performance.now();
+    assert.deepEqual(isDshRunning(absent),[]);
+    const ms=performance.now()-start;
+    t.diagnostic("#81 "+phase+" "+ms.toFixed(1)+" ms");
+    assert.ok(ms<limit);
+  }
 });
-test("real process query finds the current Node process by executable path",()=>{
-  const pids=isDshRunning(process.execPath);
-  assert.ok(Array.isArray(pids));
-  assert.ok(pids.includes(process.pid));
+test("real snapshots distinguish exact live file identities and report exit",async()=>{
+  const {cfg}=fixture(), name="dsh-live-"+process.pid+".exe";
+  const exe=path.join(cfg.root,name), other=path.join(cfg.stateRoot,name);
+  const compiler=path.join(process.env.SystemRoot,"Microsoft.NET/Framework64/v4.0.30319/csc.exe");
+  const built=spawnSync(compiler,["/nologo","/target:winexe","/debug-","/out:"+exe,
+    path.join(__dirname,"../artifact/MockHost.cs")],{windowsHide:true});
+  assert.equal(built.status,0);
+  fs.copyFileSync(exe,other);
+  const child=spawn(exe,[],{env:{...process.env,DSHS_WAIT:"1"},windowsHide:true});
+  const exited=once(child,"exit");
+  await once(child,"spawn");
+  try {
+    assert.deepEqual(isDshRunning(exe),[child.pid]);
+    assert.deepEqual(isDshRunning("\\\\?\\"+exe.toUpperCase()),[child.pid]);
+    assert.deepEqual(isDshRunning(other),[]);
+    fs.unlinkSync(other);
+    assert.equal(isDshRunning(other),null);
+  } finally { if (child.exitCode===null && child.signalCode===null) { child.kill(); await exited; } }
+  assert.deepEqual(isDshRunning(exe),[]);
 });
-test("PowerShell process query includes unreadable paths and mismatched installs cannot hide them",()=>{
+test("helper protocol requires a complete unambiguous strict UTF-8 snapshot",()=>{
   const {lay}=fixture();
-  const run=rows=>(exe,args,opts)=>{
-    assert.equal(exe,path.join(process.env.SystemRoot,"System32","WindowsPowerShell","v1.0","powershell.exe"));
+  const query=(stdout,status=0,error)=>isDshRunning(lay.exe,(exe,args,opts)=>{
+    assert.equal(exe,process.env.DSH_SWITCH_PROCESS_QUERY);
+    assert.deepEqual(args,["query-process"]);
+    assert.equal(opts.env.DSHS_QUERY_EXE,lay.exe);
     assert.equal(opts.windowsHide,true);
-    const script=Buffer.from(args.at(-1),"base64").toString("utf16le");
-    assert.equal(opts.env.DSHS_QUERY_NAME,path.basename(lay.exe));
-    assert.match(script,/\[System\.IO\.Path\]::GetFileNameWithoutExtension\(\$env:DSHS_QUERY_NAME\)/);
-    assert.match(script,/\[System\.Diagnostics\.Process\]::GetProcessesByName\(/);
-    assert.doesNotMatch(script,/Get-CimInstance|Get-WmiObject/i);
-    assert.doesNotMatch(script,/Where-Object\s*\{\s*\$_\.ExecutablePath/);
-    return {status:0,stdout:JSON.stringify(rows)};
-  };
-  const valid={ProcessId:14,ExecutablePath:lay.exe};
-  const other={ProcessId:15,ExecutablePath:path.join(path.dirname(lay.exe),"other",path.basename(lay.exe))};
-  assert.equal(isDshRunning(lay.exe,run([valid,{...valid,ExecutablePath:""}])),null);
-  assert.deepEqual(isDshRunning(lay.exe,run([other,{...valid,ExecutablePath:lay.exe.toUpperCase()}])),[14]);
-  assert.deepEqual(isDshRunning(lay.exe,run([])),[]);
-  for (const ExecutablePath of [null,"   ","relative.exe"]) {
-    assert.equal(isDshRunning(lay.exe,run([{...valid,ExecutablePath}])),null);
-  }
-  for (const ProcessId of [null,"14",0,-1,1.5,2**32]) {
-    assert.equal(isDshRunning(lay.exe,run([{...other,ProcessId}])),null);
-  }
-  for (const result of [{status:1,stdout:"[]"}, {status:null,error:{code:"ETIMEDOUT"},stdout:"[]"},
-    {status:0,stdout:"["}, {status:0,stdout:"{}"}]) {
-    assert.equal(isDshRunning(lay.exe,()=>result),null);
-  }
+    assert.equal(opts.timeout,10000);
+    assert.equal(opts.encoding,undefined);
+    return {status,error,stdout};
+  });
+  assert.deepEqual(query(Buffer.from("V1\nO\t14\nM\t15\nEND\t2\n")),[15]);
+  assert.deepEqual(query("V1\r\nEND\t0\r\n"),[]);
+  for (const bytes of ["", "V1\n","V1\nEND\t0","v1\nEND\t0\n","V1\nEND\t0\n\n",
+    "V1\nM\t14\nEND\t0\n","V1\nM\t14\nO\t14\nEND\t2\n","V1\nU\t14\nEND\t1\n",
+    ...["-1","0","1.5","4294967296"," 2"].map(pid=>"V1\nM\t"+pid+"\nEND\t1\n"),
+    Buffer.from([0xff,0x0a])]) assert.equal(query(bytes),null);
+  assert.equal(query("V1\nEND\t0\n",1),null);
+  assert.equal(query("V1\nEND\t0\n",null,{code:"ETIMEDOUT"}),null);
+  for (const invalid of ["relative.exe","C:relative.exe","\\rooted.exe","\\\\.\\device","\\\\server"])
+    assert.equal(isDshRunning(invalid),null);
+});
+test("exclusive moves preserve both files on collision and enforce canonical parent containment",()=>{
+  const {moveExclusive}=require("../../src/engine/core/win-helper.cjs");
+  const {cfg}=fixture(), source=path.join(cfg.root,"source"), dest=path.join(cfg.root,"dest");
+  fs.writeFileSync(source,"one"); fs.writeFileSync(dest,"two");
+  assert.throws(()=>moveExclusive(source,dest),{code:"EEXIST"});
+  assert.equal(fs.readFileSync(source,"utf8"),"one");
+  assert.equal(fs.readFileSync(dest,"utf8"),"two");
+  assert.throws(()=>moveExclusive(source,path.join(process.env.DSH_SWITCH_TEST_ROOT,"rejected")),{code:"UNSAFE_PATH"});
+  fs.unlinkSync(dest);
+  moveExclusive(source,dest);
+  assert.equal(fs.readFileSync(dest,"utf8"),"one");
+});
+test("isolated auto-discovery never enumerates the host registry or uses an outside default",t=>{
+  const {discover}=require("../../src/engine/core/config.cjs");
+  const local=process.env.LOCALAPPDATA;
+  t.after(()=>{process.env.LOCALAPPDATA=local;});
+  process.env.LOCALAPPDATA=path.dirname(process.env.DSH_SWITCH_TEST_ROOT);
+  assert.deepEqual(discover({}),[]);
+  process.env.LOCALAPPDATA=local;
+  const exe=path.join(local,"Programs","DeepSeek Harness","DeepSeek Harness.exe");
+  fs.mkdirSync(path.dirname(exe),{recursive:true}); fs.writeFileSync(exe,"fixture");
+  assert.deepEqual(discover({}),[exe]);
 });
 test("UTF-8 ring, failure snapshots and profile backups have bounded sizes and counts",()=>{
   const {lay}=fixture(),logs=path.join(lay.state,"logs"),file=path.join(logs,"switch.log");
@@ -152,3 +186,26 @@ test("CLI emits one terminal event on success and failure; malformed or truncate
   }
 });
 
+test("invalid helper overrides fail closed before a child starts",t=>{
+  const {cfg}=fixture(), original=process.env.DSH_SWITCH_PROCESS_QUERY;
+  t.after(()=>{process.env.DSH_SWITCH_PROCESS_QUERY=original;});
+  for (const file of ["relative.exe",cfg.root,path.join(cfg.root,"missing.exe"),process.execPath]) {
+    process.env.DSH_SWITCH_PROCESS_QUERY=file;
+    let invoked=false;
+    assert.equal(isDshRunning(cfg.exe,()=>{invoked=true;}),null);
+    assert.equal(invoked,false);
+  }
+});
+test("exclusive move retries recheck both paths and stop after an ambiguous collision",()=>{
+  const {moveExclusive}=require("../../src/engine/core/win-helper.cjs");
+  const {cfg}=fixture(), src=path.join(cfg.root,"src"), dst=path.join(cfg.root,"dst");
+  fs.writeFileSync(src,"first");
+  let calls=0;
+  assert.throws(()=>moveExclusive(src,dst,()=>{
+    calls++;
+    fs.writeFileSync(dst,"second");
+    return {status:1,stdout:"ERR\t32\n"};
+  }),{code:"EBUSY"});
+  assert.equal(calls,1);
+  assert.equal(fs.readFileSync(dst,"utf8"),"second");
+});

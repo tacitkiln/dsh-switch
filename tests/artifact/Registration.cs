@@ -6,6 +6,7 @@ using Microsoft.Win32.SafeHandles;
 class Registration {
     [DllImport("advapi32", CharSet=CharSet.Unicode)] static extern int RegLoadAppKey(string file,out SafeRegistryHandle key,int access,int options,int reserved);
     static int Main(string[] args) {
+        Console.OutputEncoding = new System.Text.UTF8Encoding(false);
         SafeRegistryHandle handle;
         bool selectLanguage=args.Length==2;
         if (RegLoadAppKey(args[0],out handle,selectLanguage?0xf003f:0x20019,0,0)!=0) return 1;

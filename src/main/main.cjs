@@ -4,9 +4,10 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { localStateRoot } = require("../engine/core/layout.cjs");
-const { loadConfig, saveConfig, discover } = require("../engine/core/config.cjs");
+const { loadConfig, saveConfig, discover } = app.isPackaged
+  ? require(path.join(process.resourcesPath,"engine/core/config.cjs")) : require("../engine/core/config.cjs");
 const { ensureDir, readJsonStrict, writeJsonAtomic } = require("../engine/core/atomic-fs.cjs");
-const { runEngine } = require("./runner.cjs");
+const { runEngine, stopEngines } = require("./runner.cjs");
 const { desktopState } = require("./desktop-state.cjs");
 const { available, isVerifiedLaunch } = require("./actions.cjs");
 const { externalLink, checkUpdate } = require("./update-check.cjs");
@@ -28,7 +29,12 @@ function start() {
   const settingsFile = path.join(stateRoot, "desktop.json");
   const saved = readJsonStrict(settingsFile).data;
   const prefs = { language: languages.includes(saved?.language) ? saved.language : "en", autoClose: saved?.autoClose === true };
-  const dictionary = lang => JSON.parse(fs.readFileSync(path.join(root, "locales", lang + ".json"), "utf8"));
+  const dictionaries = new Map(languages.map(lang =>
+    [lang, JSON.parse(fs.readFileSync(path.join(root, "locales", lang + ".json"), "utf8"))]));
+  const dictionary = lang => dictionaries.get(lang);
+  const snapshots = new Map();
+  let configGen = 0;
+  app.on("before-quit", stopEngines);
   const texts = () => dictionary(prefs.language).ui;
   let win, active = false, selection;
   const { version, author: packageAuthor } = require("../../package.json");
@@ -79,10 +85,16 @@ function start() {
     about: { version, author, hasRepository: !!externalLink("repository") },
     endonyms: Object.fromEntries(languages.map(lang => [lang, dictionary(lang).ui.endonym])),
     hasReference: !!externalLink("reference") }));
-  invoke("snapshot", async view => {
-    const data = await snapshot(view);
-    selection = data.exe;
-    return data;
+  invoke("snapshot", view => {
+    const gen = configGen;
+    const key = gen + "/" + view;
+    if (!snapshots.has(key)) {
+      snapshots.set(key, snapshot(view).then(data => {
+        if (gen === configGen) selection = data.exe;
+        return data;
+      }).finally(() => snapshots.delete(key)));
+    }
+    return snapshots.get(key);
   });
   invoke("language", lang => {
     if (!languages.includes(lang)) throw new Error("Invalid language");
@@ -106,6 +118,7 @@ function start() {
         !fs.statSync(path.join(path.dirname(exe), "resources"), { throwIfNoEntry: false })?.isDirectory())
       return { ok: false, code: "INSTALL_MISSING" };
     saveConfig({ ...loadConfig(stateRoot), exe });
+    configGen++;
     selection = exe;
     return { ok: true };
   });
@@ -114,6 +127,7 @@ function start() {
         (confirmation !== null && (typeof confirmation !== "string" || !/^[a-f0-9]{64}$/.test(confirmation))))
       return { ok: false, code: "INVALID_ACTION" };
     if (active) return { ok: false, code: "LOCK_BUSY" };
+    configGen++;
     active = true;
     try {
       const cfg = config();
@@ -138,7 +152,7 @@ function start() {
       }, row => { if (!win.isDestroyed()) win.webContents.send("switch:progress", row); });
       if (prefs.autoClose && isVerifiedLaunch(name, result)) setImmediate(() => win.close());
       return result;
-    } finally { active = false; }
+    } finally { active = false; configGen++; }
   });
   invoke("update", async () => {
     try { return { ok: true, ...await checkUpdate(version) }; }

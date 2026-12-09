@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { ensureDir, fail, stat, readJsonStrict, writeJsonAtomic } = require("./atomic-fs.cjs");
+const { retryTransient, ensureDir, fail, stat, readJsonStrict, writeJsonAtomic } = require("./atomic-fs.cjs");
 const { pidAlive } = require("./process.cjs");
 
 function acquire(state, action, alive = pidAlive) {
@@ -16,18 +16,19 @@ function acquire(state, action, alive = pidAlive) {
     catch (e) { if (e.code === "EEXIST") return false; throw e; }
   }
   function deadOwner(file) {
-    const entry = stat(file);
+    const entry = fs.lstatSync(file,{bigint:true,throwIfNoEntry:false});
     const record = readJsonStrict(file).data;
     if (!entry?.isFile() || !record?.ownerId || !Number.isFinite(record.startedAt) ||
         Date.now()-record.startedAt < 1000 || alive(record.pid) !== false) fail("LOCK_BUSY");
     return { ino:entry.ino,ownerId:record.ownerId };
   }
-  function reclaimDeadOwner(file) {
+  function reclaimDeadOwner(file, depth = 0) {
+    if (depth > 1) fail("LOCK_BUSY");
     const observed = deadOwner(file);
     const guard = file+".reclaim";
     if (!link(guard)) {
       // A reclaimer can itself crash while holding its short-lived guard.
-      reclaimDeadOwner(guard);
+      reclaimDeadOwner(guard, depth+1);
       if (!link(guard)) fail("LOCK_BUSY");
     }
     try {
@@ -41,15 +42,26 @@ function acquire(state, action, alive = pidAlive) {
     }
   }
   try {
+    const ino = fs.lstatSync(tmp,{bigint:true}).ino;
     if (stat(reclaim)) reclaimDeadOwner(reclaim);
     if (!link(lock)) {
       reclaimDeadOwner(lock);
       if (!link(lock)) fail("LOCK_BUSY");
     }
     return { ...owner,release() {
-      if (readJsonStrict(lock).data?.ownerId === owner.ownerId) fs.unlinkSync(lock);
+      try {
+        retryTransient(() => {
+          if (fs.lstatSync(lock,{bigint:true,throwIfNoEntry:false})?.ino !== ino) return;
+          const current = readJsonStrict(lock);
+          if (current.kind === "transient_io") throw Object.assign(new Error("Lock inaccessible"),{code:current.rawError});
+          if (current.data?.ownerId === owner.ownerId) fs.unlinkSync(lock);
+        });
+      } catch { /* Release cannot change the transaction result. */ }
     }};
-  } finally { try { fs.unlinkSync(tmp); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+  } catch (error) {
+    if (["EPERM","EACCES","EBUSY"].includes(error.code)) fail("LOCK_BUSY");
+    throw error;
+  } finally { try { retryTransient(() => fs.unlinkSync(tmp)); } catch {} }
 }
 function assertAuthority(state, token, pid, alive = pidAlive) {
   const record = readJsonStrict(path.join(state,"lock")).data;

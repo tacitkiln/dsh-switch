@@ -19,7 +19,7 @@ test("isolated Electron window, preload, localized controls, real engine IPC and
   const run = spawnSync(require("electron"), [
     "--disable-crash-reporter", "--user-data-dir=" + path.join(stateRoot, "electron-userdata"),
     path.join(__dirname, "smoke-main.cjs")
-  ], { env: childEnv, windowsHide: true, timeout: 200000, encoding: "utf8" });
+  ], { env: childEnv, windowsHide: true, timeout: 180000, encoding: "utf8" });
   if (run.error) throw run.error;
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /DESKTOP_SMOKE_PASS/);

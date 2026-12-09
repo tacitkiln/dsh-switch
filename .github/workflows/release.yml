@@ -51,8 +51,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$env:GITHUB_REF_NAME" `
-            "DSH-Switch-Setup-$env:RELEASE_VERSION-win-x64.exe" `
-            "DSH-Switch-$env:RELEASE_VERSION-win-x64-portable.zip" `
-            SHA256SUMS.txt `
-            --draft --verify-tag --title "DSH Switch $env:GITHUB_REF_NAME" --generate-notes
+          $tag = $env:GITHUB_REF_NAME
+          $assets = @("DSH-Switch-Setup-$env:RELEASE_VERSION-win-x64.exe",
+                      "DSH-Switch-$env:RELEASE_VERSION-win-x64-portable.zip", "SHA256SUMS.txt")
+          $pages = gh api --paginate --slurp "repos/{owner}/{repo}/releases?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw "Could not inspect existing releases." }
+          $matching = @((ConvertFrom-Json -InputObject ($pages -join "`n") -NoEnumerate) |
+            ForEach-Object { $_ } | Where-Object { $_.tag_name -ceq $tag })
+          if ($matching.Count -eq 0) {
+            gh release create $tag @assets --draft --verify-tag --title "DSH Switch $tag" --generate-notes
+          } elseif ($matching.Count -eq 1 -and $matching[0].draft -eq $true) {
+            gh release upload $tag @assets --clobber
+          } else { throw "The tag already has a published or ambiguous release." }
+          if ($LASTEXITCODE -ne 0) { throw "Draft release update failed." }

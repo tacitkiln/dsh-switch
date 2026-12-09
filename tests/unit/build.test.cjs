@@ -157,4 +157,23 @@ test("both user-area refusals apply at the command boundary and keep Official re
     assert.equal((await call("rescue")).ok,true);
   }
 });
-
+test("guard injection preserves the interpreter line and strict mode prologue",()=>{
+  const {cfg}=fixture(), app=path.join(cfg.root,"entry"), file=path.join(app,"main.cjs");
+  fs.mkdirSync(app); save(path.join(app,"package.json"),{main:"main.cjs"});
+  const prefix='#!/usr/bin/env node\r\n"use strict";\n';
+  fs.writeFileSync(file,prefix+"void 0;\n");
+  const {entry_marker}=injectGuard(app);
+  assert.ok(fs.readFileSync(file,"utf8").startsWith(prefix+entry_marker+"\nrequire("));
+});
+test("the staged digest is frozen before a source mutation and publication is refused",async t=>{
+  const {ext,call,lay}=fixture("fixed");
+  const original=fs.cpSync;
+  const patch=path.join(ext,"lib","extra.mjs");
+  fs.writeFileSync(patch,"export default 1;");
+  t.mock.method(fs,"cpSync",(src,dst,opts)=>{
+    original(src,dst,opts);
+    if (src===ext) fs.writeFileSync(patch,"export default 2;");
+  });
+  await assert.rejects(call("build"),{code:"BUILD_INPUT_CHANGED"});
+  assert.equal(fs.existsSync(path.join(lay.vaultRoot,"images")),false);
+});

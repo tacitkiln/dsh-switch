@@ -161,3 +161,55 @@ test("refusal persists rollback intent before cleanup and cannot move files unti
   }
 });
 
+test("an initial empty snapshot cannot verify a PASS using a later PID",async()=>{
+  const {lay}=fixture(),intent=beginBoot(lay,"image",{});
+  writeReceipt(lay.state,{...intent,pid:17,status:"PASS"});
+  let calls=0;
+  const timer=clock();
+  const result=await waitBoot({lay,intent,pid:17,ownedAlive:()=>true,running:()=>++calls===1?[]:[17],
+    ...timer,timeout:450});
+  assert.equal(result.code,"UNVERIFIED_RUNNING");
+  const next=beginBoot(lay,"image",{});
+  writeReceipt(lay.state,{...next,pid:17,status:"PASS"});
+  calls=0;
+  await assert.rejects(waitBoot({lay,intent:next,pid:17,running:()=>++calls===1?[]:[17],...clock(),
+    recordRollback:()=>{},terminate:()=>{},rollback:()=>assert.fail()}),{code:"ROLLBACK_PROCESS_BUSY"});
+});
+test("unknown owned liveness cannot establish a PASS exit or authorize rollback",async()=>{
+  const {lay}=fixture(),intent=beginBoot(lay,"image",{});
+  writeReceipt(lay.state,{...intent,pid:17,status:"PASS"});
+  let calls=0;
+  const result=await waitBoot({lay,intent,pid:17,running:()=>++calls===1?[17]:[],ownedAlive:()=>null,...clock()});
+  assert.equal(result.code,"UNVERIFIED_RUNNING");
+});
+test("verification rechecks both the intent and receipt after the stabilization delay",async()=>{
+  for (const subject of ["intent","receipt"]) {
+    const {lay}=fixture(),intent=beginBoot(lay,"image",{});
+    writeReceipt(lay.state,{...intent,pid:17,status:"PASS"});
+    const timer=clock();
+    const result=await waitBoot({lay,intent,pid:17,running:()=>[17],...timer,timeout:800,
+      pause:async ms=>{
+        await timer.pause(ms);
+        if (subject==="intent") fs.writeFileSync(lay["boot-intent"],JSON.stringify({...intent,boot_id:randomUUID()}));
+        else writeReceipt(lay.state,{...intent,pid:18,status:"PASS"});
+      }});
+    assert.equal(result.code,"UNVERIFIED_RUNNING");
+  }
+});
+test("only boot intent cleanup failure invalidates a verified launch",async t=>{
+  for (const subject of ["intent","receipt"]) {
+    const {lay}=fixture(),intent=beginBoot(lay,"image",{});
+    writeReceipt(lay.state,{...intent,pid:17,status:"PASS"});
+    const blocked=subject==="intent"?lay["boot-intent"]:receiptFile(lay.state,intent.boot_id);
+    const remove=fs.rmSync;
+    const mock=t.mock.method(fs,"rmSync",(file,opts)=>{
+      if (file===blocked) throw Object.assign(new Error(),{code:"EBUSY"});
+      return remove(file,opts);
+    });
+    try {
+      const result=waitBoot({lay,intent,pid:17,running:()=>[17],...clock()});
+      if (subject==="intent") await assert.rejects(result,{code:"EBUSY"});
+      else assert.equal((await result).code,"LAUNCHED_VERIFIED");
+    } finally { mock.mock.restore(); }
+  }
+});

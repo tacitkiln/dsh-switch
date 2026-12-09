@@ -9,30 +9,7 @@ function powershell(script, env, run = spawnSync) {
   if (r.status !== 0 || r.error) throw new Error("Process inquiry failed");
   return JSON.parse(r.stdout.trim());
 }
-function isDshRunning(exe, run) {
-  try {
-    const rows = powershell(`
-      $name = [System.IO.Path]::GetFileNameWithoutExtension($env:DSHS_QUERY_NAME)
-      ConvertTo-Json -Compress -InputObject @(
-        foreach ($p in [System.Diagnostics.Process]::GetProcessesByName($name)) {
-          try {
-            try {
-              $exePath = [string]$p.MainModule.FileName
-            } catch {
-              # Preserve the row so an unreadable process makes the inquiry inconclusive.
-              $exePath = ''
-            }
-            [pscustomobject]@{ ProcessId = $p.Id; ExecutablePath = $exePath }
-          } finally {
-            $p.Dispose()
-          }
-        }
-      )`, { DSHS_QUERY_NAME: path.basename(exe) }, run);
-    if (!Array.isArray(rows) || rows.some(r => typeof r?.ExecutablePath !== "string" || !path.isAbsolute(r.ExecutablePath) ||
-      !Number.isInteger(r.ProcessId) || r.ProcessId <= 0 || r.ProcessId > 0xffffffff)) return null;
-    return rows.filter(r => path.resolve(r.ExecutablePath).toLowerCase() === path.resolve(exe).toLowerCase()).map(r=>r.ProcessId);
-  } catch { return null; }
-}
+const { queryProcesses: isDshRunning } = require("./win-helper.cjs");
 function pidAlive(pid) {
   if (!Number.isSafeInteger(pid) || pid <= 0) return null;
   try { process.kill(pid,0); return true; } catch (e) { return e.code === "ESRCH" ? false : null; }

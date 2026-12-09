@@ -9,7 +9,8 @@ const { newJournal,commit,assertPurgedReady } = require("../core/state.cjs");
 const { sameHost } = require("../core/fingerprint.cjs");
 const { fuseStatus } = require("../core/config.cjs");
 const { manifestName } = require("../core/guard.cjs");
-const { buildImage,requireBuildExtension,matchInputs,recoverPublish,verified } = require("./build.cjs");
+const { moveExclusive } = require("../core/win-helper.cjs");
+const { validatePaths,buildImage,requireBuildExtension,matchInputs,recoverPublish,verified } = require("./build.cjs");
 
 function quiescent(ctx) {
   ctx.assertOwner();
@@ -24,14 +25,15 @@ function protectGate(lay) {
     const images = path.join(lay.vaultRoot,"images");
     ensureDir(images);
     const target = path.join(images,manifest.imageId);
-    if (!stat(target)) { fs.renameSync(lay.gate,target); return; }
+    if (!stat(target)) { moveExclusive(lay.gate,target); return; }
   }
   moveAside(lay.gate,path.join(lay.vaultRoot,"quarantine"),"adopted-legacy");
 }
-function official(ctx,options = {}) {
+function official(ctx,options = {},candidate) {
   const { lay } = ctx;
-  const proof = inspectProvenance(lay);
+  const proof = inspectProvenance(lay,{memo:ctx.memo});
   const baseline = qualify(lay,proof,options.confirmation);
+  if (candidate?.sha256 !== undefined && candidate.sha256 !== proof.source.asar_sha256) fail("HOST_CHANGED");
   const profile = profileStatus(lay);
   if (profile.status === "unknown") fail(profile.code);
   const warnings = siblingWarnings(lay);
@@ -42,21 +44,21 @@ function official(ctx,options = {}) {
   if (proof.extra) moveAside(proof.extra,path.join(lay.vaultRoot,"quarantine"),"purge-residue");
   if (proof.archive !== lay.asar) {
     if (stat(lay.asar)) fail("OFFICIAL_LAYOUT_INVALID");
-    fs.renameSync(proof.archive,lay.asar);
+    moveExclusive(proof.archive,lay.asar);
   }
   setUpdate(lay,baseline,false);
   setActivation(lay,null);
   if (proof.scan.status === "abandoned") {
     moveAside(path.join(lay.resources,"app.asar.purge-handoff.json"),path.join(lay.vaultRoot,"quarantine"),"purge-residue");
   }
-  commit(lay,"official");
+  commit(lay,"official",ctx.memo);
   return {ok:true,finalState:"OFFICIAL",warnings};
 }
 function patched(ctx,options = {}) {
   const {lay} = ctx;
   const area = assertBuildUserAreaAllowed(lay.dshHome);
-  if (fuseStatus(lay.exe) !== "allowed") fail("HOST_FUSE_BLOCKED");
-  const proof = inspectProvenance(lay);
+  if (fuseStatus(lay.exe,ctx.memo) !== "allowed") fail("HOST_FUSE_BLOCKED");
+  const proof = inspectProvenance(lay,{memo:ctx.memo});
   const baseline = qualify(lay,proof,options.confirmation);
   const profile = profileStatus(lay);
   if (profile.status === "unknown") fail(profile.code);
@@ -64,12 +66,12 @@ function patched(ctx,options = {}) {
   if (!options.forceBuild && stat(lay.gateManifest)) {
     let current;
     try {
-      current = assertPurgedReady(lay);
+      current = assertPurgedReady(lay,undefined,ctx.memo);
     } catch (e) { if (e.code === "TAMPERED") throw e; }
     if (current && matchInputs(current,lay).match) {
       if (readJsonStrict(lay.desired).data?.mode !== "purged") {
         newJournal(lay,"switch-purged");
-        commit(lay,"purged");
+        commit(lay,"purged",ctx.memo);
       }
       return {ok:true,imageId:current.imageId,finalState:"PURGED",warnings:area.warnings};
     }
@@ -87,7 +89,7 @@ function patched(ctx,options = {}) {
   if (!image) requireBuildExtension(lay.profileDir);
   newJournal(lay,"adopt-patched",{candidate:{path:proof.archive,sha256:proof.source.asar_sha256}});
   image ??= buildImage(ctx,proof);
-  const fresh = inspectProvenance(lay);
+  const fresh = inspectProvenance(lay,{memo:ctx.memo});
   if (!sameHost(fresh.source,proof.source)) fail("HOST_CHANGED");
   assertBuildUserAreaAllowed(lay.dshHome);
   quiescent(ctx);
@@ -96,23 +98,28 @@ function patched(ctx,options = {}) {
   if (proof.extra) moveAside(proof.extra,path.join(lay.vaultRoot,"quarantine"),"purge-residue");
   if (proof.archive !== lay.asarOff) {
     if (stat(lay.asarOff)) fail("PATCHED_LAYOUT_INVALID");
-    fs.renameSync(proof.archive,lay.asarOff);
+    moveExclusive(proof.archive,lay.asarOff);
   }
-  fs.renameSync(image.target,lay.gate);
+  moveExclusive(image.target,lay.gate);
   setUpdate(lay,baseline,true);
   setActivation(lay,image.manifest.extension.package);
   if (proof.scan.status === "abandoned") moveAside(path.join(lay.resources,"app.asar.purge-handoff.json"),path.join(lay.vaultRoot,"quarantine"),"purge-residue");
-  commit(lay,"purged");
+  commit(lay,"purged",ctx.memo);
   return {ok:true,finalState:"PURGED",imageId:image.imageId,warnings:area.warnings};
 }
 function repair(ctx,journal,options={}) {
+  if (journal?.candidate && Object.hasOwn(journal.candidate,"sha256")) {
+    const proof = inspectProvenance(ctx.lay,{memo:ctx.memo});
+    if (!proof.source || proof.source.asar_sha256 !== journal.candidate.sha256) fail("HOST_CHANGED");
+  }
   if (journal?.substep) {
     quiescent(ctx);
     const s = journal.substep;
+    validatePaths(ctx.lay,s);
     const active = readJsonStrict(ctx.lay.gateManifest).data;
     if (!(s.committed && active?.imageId === s.imageId && verified(ctx.lay.gate,s.expectedFinalSha256))) recoverPublish(ctx.lay,journal);
   }
-  const result = official(ctx,{...options,resume:!!journal});
+  const result = official(ctx,{...options,resume:!!journal},journal?.candidate);
   if (journal?.op === "corrupt-recovery") return {...result,ok:false,code:"NEEDS_USER_REVIEW"};
   return result;
 }

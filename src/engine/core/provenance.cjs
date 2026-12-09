@@ -1,6 +1,6 @@
 "use strict";
 const path = require("node:path");
-const fs = require("node:fs");
+const { moveExclusive } = require("./win-helper.cjs");
 const { inspectArchive } = require("./asar.cjs");
 const { inspectHandoff } = require("./handoff.cjs");
 const { hostIdentity, sameHost, identityKey } = require("./fingerprint.cjs");
@@ -19,7 +19,7 @@ function inspectProvenance(lay, options = {}) {
   const known = record.data?.installExe === lay.exe ? record.data : null;
   let extra;
   if (known && candidates.length === 2 && [lay.asar,lay.asarOff].every(p=>candidates.includes(p)) &&
-      sameHost(hostIdentity(lay.asar,lay),known.source)) {
+      sameHost(hostIdentity(lay.asar,lay,options.memo),known.source)) {
     extra = lay.asarOff;
     candidates = [lay.asar];
   }
@@ -32,7 +32,7 @@ function inspectProvenance(lay, options = {}) {
     if (options.useCache && known?.cacheKey === cacheKey) source = known.source;
     else {
       inspectArchive(archive,lay.unpacked);
-      source = hostIdentity(archive,lay);
+      source = hostIdentity(archive,lay,options.memo);
       if (identityKey(archive,lay) !== cacheKey) return blocked({code:"HOST_CHANGED"});
     }
   } catch (error) {
@@ -62,7 +62,7 @@ function setUpdate(lay,baseline,paused) {
   const from = paused ? lay.updateYml : lay.updateYmlOff, to = paused ? lay.updateYmlOff : lay.updateYml;
   if (stat(from)) {
     if (!isFile(from) || stat(to)) fail("UPDATE_CHANNEL_CONFLICT");
-    fs.renameSync(from,to);
+    moveExclusive(from,to);
   }
   checkUpdate(lay,baseline,paused);
 }

@@ -7,7 +7,7 @@ const { inside,layout,probeVault } = require("./core/layout.cjs");
 const { loadConfig,discover } = require("./core/config.cjs");
 const { isDshRunning,pidAlive } = require("./core/process.cjs");
 const { acquire,assertAuthority } = require("./core/lock.cjs");
-const { stat,isFile,readJsonStrict,writeJsonAtomic,fail,appendLog } = require("./core/atomic-fs.cjs");
+const { moveAside,stat,isFile,readJsonStrict,writeJsonAtomic,fail,appendLog } = require("./core/atomic-fs.cjs");
 const { inspectProvenance,qualify } = require("./core/provenance.cjs");
 const { inspect,prepareIntents,readIntents,newJournal,assertOfficialCommitted,assertPurgedReady } = require("./core/state.cjs");
 const { official,patched,repair,quiescent } = require("./build/adopt.cjs");
@@ -23,12 +23,16 @@ function launch(lay,extra={},spawnChild=spawn) {
   const env={...process.env,DSH_HOME:lay.dshHome};
   for (const key of ["ELECTRON_RUN_AS_NODE","DSH_SWITCH_TX_TOKEN","DSH_SWITCH_TX_PARENT_PID","DSH_SWITCH_BOOT_ID","DSH_SWITCH_STATE_ROOT"]) delete env[key];
   Object.assign(env,extra);
+  for (const key of Object.keys(env)) if (key.toUpperCase()==="DSH_SWITCH_PROCESS_QUERY") delete env[key];
   return spawnChild(lay.exe,[],{env,cwd:lay.install,detached:true,stdio:"ignore",windowsHide:false});
 }
 function spawnGraphical(lay,env) {
   const child=launch(lay,env);
   return new Promise((resolve,reject)=>{
-    child.once("error",reject);
+    let exited=false;
+    child.once("exit",()=>{exited=true;});
+    child.once("error",error=>{exited=true;reject(error);});
+    child.ownedAlive=id=>(exited || child.exitCode!==null || child.signalCode!==null) ? false : pidAlive(id);
     child.once("spawn",()=>{child.unref();resolve(child);});
   });
 }
@@ -49,7 +53,9 @@ function prune(lay) {
         if (!pid || pidAlive(Number(pid)) !== false) continue;
       } else if (/^purged-[a-f0-9]{12,64}$/.test(name)) {
         const m=readJsonStrict(path.join(target,manifestName)).data;
-        if (!verified(target) || m?.imageId !== name || matchInputs(m,lay).match) continue;
+        if (!verified(target) || m?.imageId !== name) continue;
+        const inputs=matchInputs(m,lay);
+        if (inputs.match || inputs.indeterminate) continue;
       } else {
         const id = /^\.tombstone-[\w-]+-(purged-[a-f0-9]{12,64})$/.exec(name)?.[1];
         if (!id || !verified(target,undefined,id) || !verified(path.join(base,id),undefined,id)) continue;
@@ -59,10 +65,10 @@ function prune(lay) {
   }
   return removed;
 }
-function uninstallCheck(lay) {
-  const s=inspect(lay), p=profileStatus(lay);
+function uninstallCheck(lay,memo) {
+  const s=inspect(lay,{memo}), p=profileStatus(lay);
   if (s.proof.level==="unverified_blocked" || s.proof.needsConfirmation || p.status==="unknown") return "UNRECOVERABLE";
-  try {assertOfficialCommitted(lay); if(readIntents(lay).journal.kind==="missing") return "CLEAN_OFFICIAL";} catch {}
+  try {assertOfficialCommitted(lay,undefined,memo); if(readIntents(lay).journal.kind==="missing") return "CLEAN_OFFICIAL";} catch {}
   return "NEEDS_RESTORE";
 }
 // Only discard reproducible, verified images and Switch's own rotated logs.
@@ -79,6 +85,7 @@ function removeUninstallCache(lay) {
   }
 }
 async function execute(action,options={},deps={}) {
+  const memo=new Map();
   const cfg=options.cfg ?? loadConfig(options.stateRoot);
   if (!cfg.exe) {
     const candidates=discover(cfg);
@@ -93,17 +100,18 @@ async function execute(action,options={},deps={}) {
   }
   const running=deps.running ?? isDshRunning;
   if (["status","doctor","verify"].includes(action)) {
-    const data=inspect(lay,{useCache:action==="status"});
+    const obs={};
+    const data=inspect(lay,{memo,useCache:action==="status"},obs);
     const pids=running(lay.exe);
-    if (action!=="status") data.checklist=verification(lay,data,pids);
+    if (action!=="status") data.checklist=verification(lay,data,pids,obs);
     if (action==="verify" && data.checklist.some(item=>["fail","unknown"].includes(item.status))) {
       return {ok:false,finalState:data.state,code:"VERIFICATION_INCOMPLETE",data};
     }
     return {ok:true,finalState:data.state,data,running:pids};
   }
   if (action==="uninstall-check" || options.uninstallBinding) {
-    const binding=digest(JSON.stringify([lay.exe,lay.dshHome,lay.profileDir,sha256(lay.exe)]));
-    if (action==="uninstall-check") return {ok:true,data:{classification:uninstallCheck(lay),binding}};
+    const binding=digest(JSON.stringify([lay.exe,lay.dshHome,lay.profileDir,sha256(lay.exe,memo)]));
+    if (action==="uninstall-check") return {ok:true,data:{classification:uninstallCheck(lay,memo),binding}};
     if (binding!==options.uninstallBinding) fail("HOST_CHANGED");
   }
   if (options.readOnly) fail("READ_ONLY_ACTION");
@@ -115,13 +123,13 @@ async function execute(action,options={},deps={}) {
         [lay.install,lay.dshHome,lay.stateRoot,lay.vaultRoot].some(dir=>inside(dir,options.output))) fail("EXPORT_PATH_INVALID");
     const catalog=[path.join(__dirname,"../../locales/en.json"),path.join(__dirname,"../locales/en.json")].find(isFile);
     const en=catalog && readJsonStrict(catalog).data;
-    exportDiagnostics(options.output,inspect(lay),readJsonStrict(lay.gateManifest).data,new Set(Object.keys(en?.errors ?? {})));
+    exportDiagnostics(options.output,inspect(lay,{memo}),readJsonStrict(lay.gateManifest).data,new Set(Object.keys(en?.errors ?? {})));
     return {ok:true};
   }
   if (!["start","use","adopt","build","repair","rescue","prune","uninstall"].includes(action)) fail("INVALID_ACTION");
   if (action==="use" || action==="adopt") {if(mode==="keep") fail("INVALID_ACTION");}
   if (["purged","patched"].includes(mode) || action==="build") assertBuildUserAreaAllowed(lay.dshHome);
-  const proof=inspectProvenance(lay);
+  const proof=inspectProvenance(lay,{memo});
   qualify(lay,proof,options.confirmation);
   const intents=readIntents(lay);
   if (Object.values(intents).some(r=>r.kind==="transient_io")) fail("INTENT_RETRY");
@@ -141,17 +149,19 @@ async function execute(action,options={},deps={}) {
     owner={ownerId:inherited,pid:Number(process.env.DSH_SWITCH_TX_PARENT_PID),release(){}};
     assertAuthority(lay.state,owner.ownerId,owner.pid);
   } else owner=acquire(lay.state,action);
-  const ctx={lay,running,owner,assertOwner:()=>assertAuthority(lay.state,owner.ownerId,owner.pid),onStage:deps.onStage};
+  const ctx={memo,lay,running,owner,assertOwner:()=>assertAuthority(lay.state,owner.ownerId,owner.pid),onStage:deps.onStage};
   const spawnHost=deps.spawnHost ?? spawnGraphical;
   try {
     if (action==="prune") {
       quiescent(ctx);
       return {ok:true,data:{removed:prune(lay)}};
     }
-    const status=inspect(lay);
+    const status=inspect(lay,{memo});
     if (action==="start" && mode==="keep" &&
       (!["OFFICIAL","PURGED"].includes(status.state) || !status.readiness.layoutClean || status.readiness.layoutConflict)) fail("KEEP_NOT_READY");
+    const intents=readIntents(lay);
     const pending=readJsonStrict(lay["boot-intent"]);
+    if (pending.kind==="transient_io" || Object.values(intents).some(r=>r.kind==="transient_io")) fail("INTENT_RETRY");
     const requestedMode=mode==="keep" ? status.state.toLowerCase() : mode==="patched" ? "purged" : mode;
     const fastLaunch=action==="start" && pending.kind==="missing" && status.state.toLowerCase()===requestedMode &&
       intents.desired.data?.mode===requestedMode && intents.journal.kind==="missing" &&
@@ -162,9 +172,14 @@ async function execute(action,options={},deps={}) {
     }
     let previous=prepareIntents(lay);
     appendLog(path.join(lay.state,"logs","switch.log"),JSON.stringify({at:Date.now(),action,mode,state:status.state}));
-    if (pending.kind!=="missing") {
-      if (pending.kind!=="ok" || pending.data?.installExe!==lay.exe ||
-          !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(pending.data.boot_id)) fail("BOOT_INTENT_INVALID");
+    const validPending = pending.kind==="ok" && pending.data?.installExe===lay.exe &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(pending.data.boot_id);
+    if (pending.kind!=="missing" && !validPending) {
+      if (action!=="rescue") fail("BOOT_INTENT_INVALID");
+      quiescent(ctx);
+      qualify(lay,inspectProvenance(lay,{memo}),options.confirmation);
+      moveAside(lay["boot-intent"],path.join(lay.vaultRoot,"quarantine"),"boot-intent-corrupt");
+    } else if (validPending) {
       quiescent(ctx);
       previous ??= newJournal(lay,"rollback-to-official");
       consume(lay,pending.data);
@@ -172,7 +187,7 @@ async function execute(action,options={},deps={}) {
       if (!recovered.ok || action==="start") return {code:"BOOT_INTERRUPTED",...recovered,ok:false};
       if (["repair","rescue","uninstall"].includes(action)) {
         if (uninstallHandoff) {
-          assertOfficialCommitted(lay);
+          assertOfficialCommitted(lay,undefined,memo);
           if (options.pruneCache) removeUninstallCache(lay);
         }
         return recovered;
@@ -188,13 +203,13 @@ async function execute(action,options={},deps={}) {
       const intent=readJsonStrict(lay["boot-intent"]).data;
       if (intent) consume(lay,intent);
       if (uninstallHandoff) {
-        assertOfficialCommitted(lay);
+        assertOfficialCommitted(lay,undefined,memo);
         if (options.pruneCache) removeUninstallCache(lay);
       }
       return result;
     }
     if (action==="build") {
-      const verifiedProof=inspectProvenance(lay);
+      const verifiedProof=inspectProvenance(lay,{memo});
       qualify(lay,verifiedProof,options.confirmation);
       requireBuildExtension(lay.profileDir);
       if (!previous || !inherited) newJournal(lay,"publish-image");
@@ -207,11 +222,11 @@ async function execute(action,options={},deps={}) {
       target==="official" ? official(ctx,options) : patched(ctx,options);
     if (action!=="start") return result;
     if (target==="official") {
-      assertOfficialCommitted(lay);
+      assertOfficialCommitted(lay,undefined,memo);
       await spawnHost(lay,{});
       return {...result,launched:true};
     }
-    const manifest=assertPurgedReady(lay);
+    const manifest=assertPurgedReady(lay,undefined,memo);
     ctx.onStage?.("boot");
     const intent=beginBoot(lay,manifest.imageId,manifest.source);
     async function restoreAndRelaunch(code = "BOOT_SPAWN_FAILED") {
@@ -230,7 +245,7 @@ async function execute(action,options={},deps={}) {
       consume(lay,intent);
       return await restoreAndRelaunch();
     }
-    const waited=await waitBoot({lay,intent,pid:child.pid,running,ownedAlive:deps.ownedAlive ?? pidAlive,
+    const waited=await waitBoot({lay,intent,pid:child.pid,running,ownedAlive:deps.ownedAlive ?? child.ownedAlive ?? pidAlive,
       recordRollback:()=>newJournal(lay,"rollback-to-official"),
       terminate:()=>child.kill(),rollback:restoreAndRelaunch});
     return {...result,...waited};

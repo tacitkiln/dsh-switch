@@ -224,11 +224,12 @@ function inspectArchive(file, unpacked) {
   });
 }
 
-function extractArchive(file, unpacked, output) {
+function extractArchive(file, unpacked, output, beforeExtract) {
   return withFile(file, fd => {
     const { entries, projected } = readDirectory(fd);
     checkUnpacked(entries, unpacked);
     checkDesktop(fd, unpacked, entries);
+    beforeExtract?.(projected);
     // Only a newly created staging directory can receive extracted bytes.
     fs.mkdirSync(output);
     for (const entry of entries.values()) {

@@ -4,6 +4,10 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { decodeEvents } = require("../engine/core/events.cjs");
 
+const children = new Set();
+function stopEngines() {
+  for (const child of children) child.kill();
+}
 function invalid() {
   return Object.assign(new Error("Invalid engine response"), { code: "ENGINE_PROTOCOL_INVALID" });
 }
@@ -40,6 +44,7 @@ function eventReader(requested, onEvent = () => {}) {
 function launchSpec({ action, mode, stateRoot, cli, exe, runtime = process.execPath, output, confirmation, env = process.env }) {
   const childEnv = { ...env };
   for (const key of ["ELECTRON_RUN_AS_NODE", "DSH_SWITCH_TX_TOKEN", "DSH_SWITCH_TX_PARENT_PID"]) delete childEnv[key];
+  for (const key of Object.keys(childEnv)) if (key.toUpperCase() === "DSH_SWITCH_PROCESS_QUERY") delete childEnv[key];
   const bundled = exe && path.join(path.dirname(exe), "resources/runtime/primary-runtime/dependencies/node/bin/node.exe");
   const useBundled = action === "build" && bundled && fs.lstatSync(bundled, { throwIfNoEntry: false })?.isFile();
   if (!useBundled) childEnv.ELECTRON_RUN_AS_NODE = "1";
@@ -57,15 +62,29 @@ function runEngine(options, onEvent) {
   const reader = eventReader(requested, onEvent);
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
-    let error;
+    let error, settled = false;
+    children.add(child);
+    function settle(fn, value) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      children.delete(child);
+      fn(value);
+    }
+    function abort(cause) {
+      if (error) return;
+      error = cause;
+      child.kill();
+    }
+    const timer = setTimeout(() => abort(invalid()), ["status","doctor","verify"].includes(options.action) ? 45000 : 300000);
     child.stderr.resume();
     child.stdout.on("data", bytes => {
-      if (!error) try { reader.feed(bytes); } catch (caught) { error = caught; }
+      if (!error) try { reader.feed(bytes); } catch (caught) { abort(caught); }
     });
-    child.once("error", reject);
+    child.once("error", cause => settle(reject, error ?? cause));
     child.once("close", code => {
-      try { if (error) throw error; resolve(reader.finish(code)); } catch (caught) { reject(caught); }
+      try { if (error) throw error; settle(resolve, reader.finish(code)); } catch (caught) { settle(reject, caught); }
     });
   });
 }
-module.exports = { eventReader, launchSpec, runEngine };
+module.exports = { eventReader, launchSpec, runEngine, stopEngines };

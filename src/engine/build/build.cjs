@@ -3,76 +3,142 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { stat, isFile, ensureDir, readJsonStrict, writeJsonAtomic, fail, moveAside, snapshot } = require("../core/atomic-fs.cjs");
+const { retryTransient, stat, isFile, ensureDir, readJsonStrict, writeJsonAtomic, fail, moveAside, snapshot } = require("../core/atomic-fs.cjs");
 const { sha256,digest,treeFingerprint,hostIdentity,sameHost } = require("../core/fingerprint.cjs");
-const { extractArchive,inspectArchive } = require("../core/asar.cjs");
+const { extractArchive } = require("../core/asar.cjs");
 const { discoverExtensions,assertBuildUserAreaAllowed } = require("../core/plugin.cjs");
 const { manifestName,entryMarker,validateImage } = require("../core/guard.cjs");
 const { fuseStatus } = require("../core/config.cjs");
 const { inside } = require("../core/layout.cjs");
 
+function packageMetadata(file) {
+  const result = readJsonStrict(file);
+  if (result.kind === "transient_io") throw Object.assign(new Error("Package metadata is inaccessible"),
+    {code:result.rawError,syscall:"read"});
+  return result.data;
+}
 function resolveDependency(dep, fromDir, profileDir) {
   if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9_-][a-z0-9._-]*$/i.test(dep) || dep.includes("..")) fail("PLUGIN_LOAD_FAILED",{subcode:"INVALID_NAME"});
   const paths = [fromDir,profileDir];
   try { return path.dirname(require.resolve(dep + "/package.json",{paths})); }
-  catch {
+  catch (error) {
+    if (!["MODULE_NOT_FOUND","ERR_PACKAGE_PATH_NOT_EXPORTED"].includes(error.code)) throw error;
     try {
       let dir = path.dirname(require.resolve(dep,{paths}));
       while (path.dirname(dir) !== dir) {
-        if (readJsonStrict(path.join(dir,"package.json")).data?.name === dep) return dir;
+        if (packageMetadata(path.join(dir,"package.json"))?.name === dep) return dir;
         dir = path.dirname(dir);
       }
-    } catch { /* Report the unresolved dependency below. */ }
+    } catch (fallback) { if (fallback.code !== "MODULE_NOT_FOUND") throw fallback; }
     fail("PLUGIN_LOAD_FAILED",{subcode:"MISSING_DEPENDENCY",module:dep});
   }
 }
+function included(dir,file) {
+  const parts = path.relative(dir,file).toLowerCase().split(path.sep);
+  return !parts.includes(".git") && !["node_modules","test","tests"].includes(parts[0]);
+}
 function copyPackage(dir,to) {
-  fs.cpSync(dir,to,{recursive:true,dereference:true,errorOnExist:true,force:false,
-    filter:file=>file === dir || !["node_modules",".git","test","tests"].includes(path.basename(file))});
+  fs.cpSync(dir,to,{recursive:true,dereference:true,errorOnExist:true,force:false,filter:file=>included(dir,file)});
+}
+function packageHashes(dir,prefix,hashes) {
+  const parents = new Set();
+  function scan(parent) {
+    const real = fs.realpathSync(parent);
+    if (parents.has(real)) fail("PLUGIN_LOAD_FAILED");
+    parents.add(real);
+    for (const name of fs.readdirSync(parent).sort()) {
+      const file = path.join(parent,name);
+      if (!included(dir,file)) continue;
+      if (fs.statSync(file).isDirectory()) scan(file);
+      else hashes.push([prefix + path.relative(dir,file).split(path.sep).join("/"),sha256(fs.realpathSync(file))]);
+    }
+    parents.delete(real);
+  }
+  scan(dir);
 }
 function extensionInputs(ext,profileDir,dest) {
   const visited = new Set(), placed = new Map(), hashes = [];
-  if (dest) copyPackage(fs.realpathSync(ext.dir),dest);
+  const source = fs.realpathSync(ext.dir);
+  if (dest) copyPackage(source,dest);
+  const root = dest ?? source;
   function walk(root) {
     const dir = fs.realpathSync(root);
     if (visited.has(dir)) return;
     visited.add(dir);
-    const meta = readJsonStrict(path.join(dir,"package.json")).data;
+    const meta = packageMetadata(path.join(dir,"package.json"));
     if (!meta) fail("PLUGIN_LOAD_FAILED");
     for (const dep of Object.keys(meta.dependencies ?? {}).sort()) {
       const resolved = fs.realpathSync(resolveDependency(dep,dir,profileDir));
       const file = path.join(resolved,"package.json");
-      const pkg = readJsonStrict(file).data;
+      const pkg = packageMetadata(file);
       if (pkg?.name !== dep || !pkg.version) fail("PLUGIN_LOAD_FAILED",{module:dep});
       const previous = placed.get(dep);
       if (previous && previous.version !== pkg.version) fail("PLUGIN_LOAD_FAILED",{subcode:"DEPS_VERSION_CONFLICT",module:dep});
       if (!previous) {
         placed.set(dep,{version:pkg.version,realpath:resolved});
-        hashes.push([dep,sha256(file)]);
-        if (dest) copyPackage(resolved,path.join(dest,"node_modules",dep));
+        const target = dest ? path.join(dest,"node_modules",dep) : resolved;
+        if (dest) copyPackage(resolved,target);
+        packageHashes(target,"node_modules/"+dep+"/",hashes);
       }
       walk(resolved);
     }
   }
   walk(ext.dir);
-  return {package:ext.name,version:ext.version,core_sha256:sha256(path.join(ext.dir,"lib","core.js")),deps_digest:digest(JSON.stringify(hashes.sort()))};
+  packageHashes(root,"",hashes);
+  const meta = packageMetadata(path.join(root,"package.json"));
+  if (!meta) fail("PLUGIN_LOAD_FAILED");
+  hashes.sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
+  return {package:meta.name,version:meta.version,core_sha256:sha256(path.join(root,"lib","core.js")),
+    deps_digest:digest(JSON.stringify(hashes))};
 }
 function matchInputs(manifest,lay) {
   const fields = {};
   try {
     const ext = discoverExtensions(lay.profileDir).find(e=>e.name === manifest.extension.package);
+    if (!ext) return {match:false,indeterminate:false,code:"EXTENSION_INPUT_CHANGED",fields};
     const current = extensionInputs(ext,lay.profileDir);
     for (const key of Object.keys(current)) fields[key] = current[key] === manifest.extension[key];
     if (Object.values(fields).every(Boolean)) return {match:true,fields};
-  } catch { /* An unreadable input cannot establish an identity match. */ }
-  return {match:false,code:"EXTENSION_INPUT_CHANGED",fields};
+  } catch (error) {
+    if (error.code !== "PLUGIN_LOAD_FAILED") return {match:false,indeterminate:true,code:"EXTENSION_INPUT_CHANGED",fields};
+  }
+  return {match:false,indeterminate:false,code:"EXTENSION_INPUT_CHANGED",fields};
+}
+function prologueEnd(body) {
+  const hashbang = /^#![^\r\n]*(?:\r\n|[\r\n]|$)/.exec(body);
+  let end = hashbang?.[0].length ?? 0;
+  const trivia = /\s+|\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\//y;
+  const literal = /"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*'/y;
+  function skipTrivia(offset) {
+    trivia.lastIndex = offset;
+    while (trivia.exec(body)) offset = trivia.lastIndex;
+    return offset;
+  }
+  for (;;) {
+    literal.lastIndex = skipTrivia(end);
+    if (!literal.exec(body)) break;
+    const after = literal.lastIndex, next = skipTrivia(after);
+    if (body[next] === ";") end = next+1;
+    else {
+      // Automatic semicolon insertion only ends a directive at a statement boundary.
+      if (next < body.length && (!/[\r\n\u2028\u2029]/.test(body.slice(after,next)) ||
+          /^[([.+*/%<>=?!&|^\x60,-]|^(?:in|instanceof)\b/.test(body.slice(next)))) break;
+      end = after;
+    }
+    if (body.startsWith("\r\n",end)) end += 2;
+    else if (body[end] === "\n" || body[end] === "\r") end++;
+  }
+  return end;
 }
 function injectGuard(app) {
   // A staged extension may have replaced an extracted directory or installed a link.
-  const inventory = treeFingerprint(app);
-  for (const rel of Object.keys(inventory.table)) {
-    if (fs.lstatSync(path.join(app,rel)).nlink !== 1) fail("UNSAFE_PATH");
+  function check(file) {
+    const st = fs.lstatSync(file);
+    if (st.isDirectory()) {
+      for (const name of fs.readdirSync(file)) check(path.join(file,name));
+    } else if (!st.isFile() || st.nlink !== 1) fail("UNSAFE_PATH");
   }
+  check(app);
   const pkg = readJsonStrict(path.join(app,"package.json")).data;
   const rel = pkg.main.replace(/^\.\//,""), file = path.join(app,rel);
   if (!inside(app,file) || !isFile(file)) fail("ENTRY_MODULE_KIND_UNKNOWN");
@@ -93,7 +159,13 @@ function injectGuard(app) {
   if (!target.startsWith(".")) target = "./"+target;
   const spec = JSON.stringify(target);
   const line = kind === ".mjs" || (kind === ".js" && pkg.type === "module") ? "import "+spec+";" : "require("+spec+");";
-  fs.writeFileSync(file,entryMarker+"\n"+line+"\n"+fs.readFileSync(file,"utf8"));
+  const body = fs.readFileSync(file,"utf8");
+  const end = prologueEnd(body);
+  let prefix = body.slice(0,end);
+  const rest = body.slice(end);
+  if (prefix && !/[\r\n]$/.test(prefix)) prefix += "\n";
+  if (prefix.length + entryMarker.length > 400) fail("ENTRY_MODULE_KIND_UNKNOWN");
+  fs.writeFileSync(file,prefix+entryMarker+"\n"+line+"\n"+rest);
   return {entry:rel,entry_marker:entryMarker};
 }
 function verified(dir,expected,imageId) {
@@ -146,17 +218,20 @@ function publish(ctx,stagePath,manifest) {
   assertOwner();
   s.committed = true;
   writeJsonAtomic(lay.journal,journal);
-  if (stat(s.tombstonePath)) {
-    if (verified(s.tombstonePath,undefined,id)) fs.rmSync(s.tombstonePath,{recursive:true});
-    else moveAside(s.tombstonePath,path.join(lay.vaultRoot,"quarantine"),"foreign-image");
-  }
+  cleanTombstone(lay,s);
   if (journal.op === "publish-image") fs.unlinkSync(lay.journal);
   return s.targetPath;
+}
+function cleanTombstone(lay,s) {
+  if (stat(s.tombstonePath)) {
+    if (verified(s.tombstonePath,undefined,s.imageId)) fs.rmSync(s.tombstonePath,{recursive:true});
+    else moveAside(s.tombstonePath,path.join(lay.vaultRoot,"quarantine"),"foreign-image");
+  }
 }
 function recoverPublish(lay,journal) {
   const s = journal.substep;
   validatePaths(lay,s);
-  if (verified(s.targetPath,s.expectedFinalSha256,s.imageId)) return;
+  if (verified(s.targetPath,s.expectedFinalSha256,s.imageId)) { cleanTombstone(lay,s); return; }
   if (verified(s.targetPath) && !verified(s.targetPath,undefined,s.imageId)) fail("PUBLISH_RECOVERY_AMBIGUOUS");
   if (verified(s.tombstonePath,undefined,s.imageId)) {
     if (stat(s.targetPath)) moveAside(s.targetPath,path.join(lay.vaultRoot,"quarantine"),"foreign-image");
@@ -192,23 +267,24 @@ function buildImage(ctx,proof) {
   const {lay,owner,assertOwner} = ctx;
   assertOwner();
   assertBuildUserAreaAllowed(lay.dshHome);
-  if (fuseStatus(lay.exe) !== "allowed") fail("HOST_FUSE_BLOCKED");
+  if (fuseStatus(lay.exe,ctx.memo) !== "allowed") fail("HOST_FUSE_BLOCKED");
   const ext = requireBuildExtension(lay.profileDir);
-  const projected = inspectArchive(proof.archive,lay.unpacked).projected;
-  const disk = fs.statfsSync(lay.vaultRoot,{bigint:true});
-  if (disk.bavail*disk.bsize < BigInt(proof.source.asar_size + 2*projected + 256*1024**2)) fail("DISK_SPACE_LOW");
   const stage = path.join(lay.vaultRoot,".staging",process.pid+"-"+randomUUID());
   const app = path.join(stage,"resources","app");
   ensureDir(path.join(stage,"fakehome"));
   try {
     ensureDir(path.dirname(app));
-    extractArchive(proof.archive,lay.unpacked,app);
+    extractArchive(proof.archive,lay.unpacked,app,projected => {
+      const disk = fs.statfsSync(lay.vaultRoot,{bigint:true});
+      if (disk.bavail*disk.bsize < BigInt(proof.source.asar_size + 2*projected + 256*1024**2)) fail("DISK_SPACE_LOW");
+    });
     const inputs = extensionInputs(ext,lay.profileDir,path.join(stage,"plugin"));
     writeJsonAtomic(path.join(stage,"job.json"),{state:lay.state,dshHome:lay.dshHome});
     const bundled = path.join(lay.resources,"runtime/primary-runtime/dependencies/node/bin/node.exe");
     const runtime = isFile(bundled) ? bundled : process.execPath;
     const env = {...process.env,DSH_HOME:path.join(stage,"fakehome"),DSH_SURFACE:"desktop",
       DSH_SWITCH_TX_TOKEN:owner.ownerId,DSH_SWITCH_TX_PARENT_PID:String(owner.pid)};
+    for (const key of Object.keys(env)) if (key.toUpperCase() === "DSH_SWITCH_PROCESS_QUERY") delete env[key];
     if (runtime === bundled) delete env.ELECTRON_RUN_AS_NODE;
     else if (process.versions.electron) env.ELECTRON_RUN_AS_NODE="1";
     const result = spawnSync(runtime,[path.join(__dirname,"staged-child.cjs")],{env,cwd:stage,stdio:"ignore",timeout:120000,windowsHide:true});
@@ -228,16 +304,16 @@ function buildImage(ctx,proof) {
       source:{...proof.source,dsh_version:pkg.version ?? null},
       extension:{...inputs,...output.data,drift_trend},guard,tree,final_sha256:tree.final_sha256};
     writeJsonAtomic(path.join(app,manifestName),manifest);
-    if (!sameHost(hostIdentity(proof.archive,lay),proof.source) || !matchInputs(manifest,lay).match) fail("BUILD_INPUT_CHANGED");
+    if (!sameHost(hostIdentity(proof.archive,lay,ctx.memo),proof.source) || !matchInputs(manifest,lay).match) fail("BUILD_INPUT_CHANGED");
     assertBuildUserAreaAllowed(lay.dshHome);
     const target = publish(ctx,app,manifest);
-    fs.rmSync(stage,{recursive:true});
+    try { retryTransient(() => fs.rmSync(stage,{recursive:true}),{allowNotEmpty:true}); } catch {}
     return {imageId,target,manifest};
   } catch (error) {
     const failure = error.code ? {code:error.code} : {code:"BUILD_FAILED"};
-    snapshot(path.join(lay.state,"logs"),"purged-attempt-failed-",failure,32768,10);
+    try { snapshot(path.join(lay.state,"logs"),"purged-attempt-failed-",failure,32768,10); } catch {}
     throw error;
   }
 }
-module.exports = { buildImage,requireBuildExtension,extensionInputs,matchInputs,injectGuard,publish,recoverPublish,verified };
+module.exports = { validatePaths, buildImage,requireBuildExtension,extensionInputs,matchInputs,injectGuard,publish,recoverPublish,verified };
 

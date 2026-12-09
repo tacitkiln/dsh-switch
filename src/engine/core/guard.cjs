@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { hostIdentity,sameHost,treeFingerprint,digest } = require("./fingerprint.cjs");
-const { isFile,readJsonStrict,appendLog,snapshot,fail } = require("./atomic-fs.cjs");
+const { retryTransient,isFile,readJsonStrict,appendLog,snapshot,fail } = require("./atomic-fs.cjs");
 const { writeReceipt } = require("./receipt.cjs");
 
 const manifestName = "dsh-switch/manifest.json";
@@ -14,9 +14,22 @@ function validateImage(app,manifest,runtime=false) {
   const rel = manifest.guard.entry;
   if (typeof rel !== "string" || rel.split("/").some(p=>!p || p === "." || p === ".." || /[\\:]/.test(p))) fail("IMAGE_DIRTY");
   const entry = path.join(app,rel);
-  if (!isFile(entry) || !fs.readFileSync(entry,"utf8").slice(0,400).includes(entryMarker)) fail("IMAGE_DIRTY");
+  retryTransient(() => {
+    if (!isFile(entry)) fail("IMAGE_DIRTY");
+    const fd = fs.openSync(entry,"r");
+    try {
+      const bytes = Buffer.allocUnsafe(2048);
+      let n = 0;
+      while (n < bytes.length) {
+        const got = fs.readSync(fd,bytes,n,bytes.length-n,n);
+        if (!got) break;
+        n += got;
+      }
+      if (!bytes.toString("utf8",0,n).slice(0,400).includes(entryMarker)) fail("IMAGE_DIRTY");
+    } finally { fs.closeSync(fd); }
+  });
   let actual;
-  try { actual = treeFingerprint(app,[manifestName]); }
+  try { actual = retryTransient(() => treeFingerprint(app,[manifestName])); }
   catch { fail("TAMPERED"); }
   const original = manifest.tree.table;
   let count = 0;

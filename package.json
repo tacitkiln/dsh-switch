@@ -15,6 +15,8 @@
   "main": "src/main/main.cjs",
   "description": "Windows desktop installation inspection and recovery",
   "scripts": {
+    "build:native": "node scripts/build-native.cjs",
+    "prestart": "node scripts/build-native.cjs",
     "start": "electron .",
     "build:win": "node scripts/package-win.cjs",
     "build:icons": "node scripts/build-icons.cjs",

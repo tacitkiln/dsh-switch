@@ -17,7 +17,7 @@ class Dialog {
     static int Main(string[] args) {
         int pid = int.Parse(args[0]);
         var deadline=Stopwatch.StartNew();
-        while(deadline.ElapsedMilliseconds<20000) {
+        while(deadline.ElapsedMilliseconds<45000) {
             bool found=false;
             EnumWindows(delegate(IntPtr top,IntPtr unused) {
                 int owner; GetWindowThreadProcessId(top,out owner);

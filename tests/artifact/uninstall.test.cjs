@@ -118,6 +118,7 @@ test("a running graphical host blocks removal even with escape consent",async()=
   fs.copyFileSync(exe,p.cfg.exe);
   install(p);
   const child=spawn(p.cfg.exe,[],{env:{...p.env,DSHS_WAIT:"1"},cwd:p.home});
+  const exit=once(child,"exit");
   await once(child,"spawn");
   try {
     const arch=fs.readFileSync(p.lay.asar);
@@ -125,7 +126,7 @@ test("a running graphical host blocks removal even with escape consent",async()=
     assert.deepEqual(fs.readFileSync(p.lay.asar),arch);
     assert.ok(fs.existsSync(p.exe));
     assert.equal(fs.existsSync(path.join(p.lay.state,"lock")),false);
-  } finally {const exit=once(child,"exit");child.kill();await exit;}
+  } finally { if (child.exitCode===null && child.signalCode===null) { child.kill(); await exit; } }
 });
 test("a real 60-second hung restore is terminated and reaped before abort; original binaries and recovery data survive",()=>{
   const p=prepare("purged"), retain=kept(p), marker=path.join(p.home,"restore.pid");
@@ -144,7 +145,7 @@ test("a real 60-second hung restore is terminated and reaped before abort; origi
 });
 for (const [damage,lang,lcid] of [
   ["missing executable","en",1033],["missing CLI","zh-CN",2052],["invalid NDJSON","fr",1036],
-  ["abnormal exit","ru",1049],["unrecoverable archive","es",3082]
+  ["missing helper","en",1033],["abnormal exit","ru",1049],["unrecoverable archive","es",3082]
 ]) {
   test(damage+" requires consent and preserves all five embedded guides, marker and protected data",()=>{
     const p=profile(), retain=kept(p);
@@ -152,6 +153,7 @@ for (const [damage,lang,lcid] of [
     success(run(compile(p,"SelectLanguage","Registration.cs"),[path.join(p.home,"profile.hiv"),String(lcid)],p.env));
     if (damage==="missing executable") fs.unlinkSync(p.exe);
     if (damage==="missing CLI") fs.unlinkSync(p.cli);
+    if (damage==="missing helper") fs.unlinkSync(path.join(p.dir,"resources/engine/win-helper.exe"));
     if (damage==="invalid NDJSON") fs.writeFileSync(p.cli,'console.log("{invalid");');
     if (damage==="abnormal exit") fs.appendFileSync(p.cli,'\nprocess.on("beforeExit",()=>{process.exitCode=9;});');
     if (damage==="unrecoverable archive") fs.unlinkSync(p.lay.asar);
@@ -185,4 +187,13 @@ test("interactive binary-only consent still protects the host if the missing CLI
   assert.equal(record.recheck,"NEEDS_RESTORE");
   assert.equal(record.layout.archivePresent,true);
   assert.deepEqual(snapshot([p.lay.install,p.lay.dshHome]),untouched);
+});
+test("uninstall preserves an unknown file nested inside the installation",()=>{
+  const p=prepare("official");
+  const file=path.join(p.dir,"resources","operator.bin");
+  const bytes=Buffer.from([0,255,17,91,0]);
+  fs.writeFileSync(file,bytes);
+  assert.equal(uninstall(p).status,0);
+  assert.deepEqual(fs.readFileSync(file),bytes);
+  assert.equal(fs.existsSync(p.exe),false);
 });

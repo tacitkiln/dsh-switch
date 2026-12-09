@@ -122,3 +122,19 @@ test("invalid Pickle bounds and truncated headers fail before output creation", 
   fs.writeFileSync(h.asar, original.subarray(0, 8));
   assert.throws(() => inspectArchive(h.asar, h.unpacked), { code: "ASAR_INVALID" });
 });
+test("the streaming fuse reader handles offsets on both sides of a chunk boundary",()=>{
+  const {exe}=syntheticHost(), memo=new Map();
+  const {fuseStatus}=require("../../src/engine/core/config.cjs");
+  const marker=Buffer.from("dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX");
+  for (const offset of [131072-32,131072-34,131072-1]) {
+    for (const [flag,want] of [[48,"allowed"],[49,"asar_only"]]) {
+      const wire=Buffer.concat([Buffer.alloc(offset),marker,Buffer.from([1,6,48,48,48,48,48,flag])]);
+      fs.writeFileSync(exe,wire);
+      assert.equal(fuseStatus(exe,memo),want);
+      fs.appendFileSync(exe,marker);
+      assert.equal(fuseStatus(exe,memo),"unknown");
+      fs.writeFileSync(exe,wire.subarray(0,-1));
+      assert.equal(fuseStatus(exe,memo),"unknown");
+    }
+  }
+});
