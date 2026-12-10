@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-user-home-path"
+description = "Hardcoded Windows or macOS user home path"
+regex = '''(?:(?i:[a-z]:[\\/]{1,2}users[\\/]{1,2})|/Users/)([^\\/:<>"|?*\x00-\x1f]+|<user>)[\\/]{1,2}'''
+secretGroup = 1
+
+[[rules.allowlists]]
+description = "Common documentation placeholders and CI runner accounts"
+regexes = ['''(?i)^(?:example|user|alice|bob|runneradmin|yourname|<user>)$''']
